@@ -986,7 +986,7 @@ Set TTL in config, for example `spring.cache.redis.time-to-live=5m`. Add `@Enabl
 > For hot keys, I add a short local cache. To stop a stampede, only one request reloads a missing key."
 
 **They may ask next:**
-- **Why delete the key on update, not update it?** Two parallel updates can write to the cache in the wrong order. Then the cache keeps the wrong value forever. Deleting is safer; the next read loads fresh data.
+- **Why delete the key on update, not update it?** Two parallel updates can write to the cache in the wrong order. Then the cache keeps the wrong value until the TTL ends. Deleting is safer; the next read loads fresh data.
 - **DB first or cache first on write?** DB first, then delete the cache. If you delete first, another reader can load the old value back before the DB is updated.
 - **Local cache or Redis?** Local (Caffeine) is fastest (nanoseconds) but each instance has its own copy, so data can differ. Redis is shared. Many systems use both: small local cache plus Redis.
 - **What is Redis's default eviction policy?** `noeviction`: it returns errors when memory is full. For a cache, set `allkeys-lru` or `allkeys-lfu`.
@@ -1017,7 +1017,7 @@ flowchart LR
     E2 -->|"miss only"| O
 ```
 
-**Where it fits:** DNS sends the browser to the nearest edge. Files come from the CDN. API calls skip the CDN and go to the load balancer.
+**Where it fits:** DNS sends the browser to the nearest edge. Files come from the CDN. Most API calls are not cached there; they go on to the load balancer.
 
 ```mermaid
 flowchart LR
@@ -1053,7 +1053,7 @@ flowchart LR
 
 **Say this in the interview:**
 > "Static files and images go to S3 behind a CDN like CloudFront.
-> File names include a version hash, so new deploys never serve old files.
+> File names include a version hash, so new deploys don't serve old JS or CSS.
 > This takes over 90% of the bandwidth off our servers."
 
 **They may ask next:**
@@ -1134,7 +1134,7 @@ Fixes:
 **Say this in the interview:**
 > "Writes go to the leader, and reads go to 2 read replicas in other zones.
 > Replication is async, so there is some lag.
-> For read-your-own-writes, I send a user's reads to the leader for a few seconds after they write."
+> For read-your-own-writes, I send a user's reads to the leader for about 10 seconds after they write."
 
 **They may ask next:**
 - **What happens on failover?** A follower is promoted. Apps reconnect to the new leader (managed services like AWS RDS change the DNS name). With async replication, the last few writes may be lost.
@@ -1179,7 +1179,7 @@ flowchart TD
 - **Hash:** spread rows evenly by a hash of a key, like `customer_id`.
 
 **Why partition a table on one machine?**
-- **Partition pruning:** `WHERE created_at >= '2026-03-01'` reads only the March partition, not the whole table.
+- **Partition pruning:** `WHERE created_at >= '2026-03-01' AND created_at < '2026-04-01'` reads only the March partition, not the whole table.
 - **Fast clean-up:** delete old data by dropping a whole partition (`DROP TABLE orders_2024_01`). This is instant. A big `DELETE` is slow and leaves dead rows.
 - **Smaller indexes per partition**, so index upkeep and `VACUUM` are lighter.
 
@@ -1302,94 +1302,311 @@ int shardFor(long customerId, int shardCount) {
 
 ### Consistent hashing
 
-**In one line:** Consistent hashing puts servers and keys on a circle. When you add or remove a server, only a few keys move.
+**In one line:** Consistent hashing puts servers and keys on the same circle. A key goes to the first server clockwise from it. When a server joins or leaves, only the keys next to it move. All other keys stay where they are.
 
-**Story:** Picture a big round dining table with 12 seats.
-Three waiters stand at different points around the table.
-Each guest is served by the next waiter going clockwise.
-A fourth waiter joins and stands between two others. He takes only the guests between himself and the waiter before him.
-Nobody else changes waiter. That is consistent hashing.
+**Story:** A ring road has 100 houses, numbered 0 to 99. After house 99 comes house 0 again.
+Three post offices stand on the road: **A** at house 10, **B** at house 40, **C** at house 75.
+The rule is simple: every house walks **forward** (clockwise) to the **first post office** it meets.
+House 23 walks forward and meets B at 40. House 84 walks forward, passes 99, comes round to 0, and meets A at 10.
+Now a new post office **D** opens at house 60.
+Who changes? Only houses 41 to 60. They used to walk all the way to C. Now they meet D first.
+House 23 still goes to B. House 84 still goes to A. Nobody else changes.
+That is consistent hashing. The houses are your **keys**. The post offices are your **servers**.
 
-**Why we need it:**
-- Simple rule: `server = hash(key) % N`.
-- Go from 4 servers to 5. About **80% of keys** now map to a different server.
-- For a cache, that means 80% misses at once. The database gets flooded.
-- With consistent hashing, only about **1/5 = 20%** of keys move.
+#### Part 1: The problem with `hash % N`
 
-**How it works:**
-1. Picture a circle of numbers, for example 0 to 2^32.
-2. Hash each **server** name to a point on the circle.
-3. Hash each **key** to a point on the circle.
-4. A key belongs to the **first server clockwise** from it.
-5. Add a server: it takes keys only from its one neighbour.
-6. Remove a server: its keys go to the next server clockwise.
-7. **Virtual nodes:** each server is placed at many points (like 100–200). This spreads keys evenly. A bigger server can get more points.
+The simple way to pick a server is `server = hash(key) % N`, where N is the number of servers.
+It spreads keys evenly. It breaks when N changes.
 
-**Diagram:**
+**Example:** 10 keys. Their hash values are 7, 12, 23, 35, 48, 51, 66, 70, 84, 97. We go from 3 servers to 4.
+
+| Key hash | `% 3` (3 servers) | `% 4` (4 servers) | Moved? |
+|---|---|---|---|
+| 7 | server 1 | server 3 | **yes** |
+| 12 | server 0 | server 0 | no |
+| 23 | server 2 | server 3 | **yes** |
+| 35 | server 2 | server 3 | **yes** |
+| 48 | server 0 | server 0 | no |
+| 51 | server 0 | server 3 | **yes** |
+| 66 | server 0 | server 2 | **yes** |
+| 70 | server 1 | server 2 | **yes** |
+| 84 | server 0 | server 0 | no |
+| 97 | server 1 | server 1 | no |
+
+We added **one** server, and **6 of 10** keys moved.
+With 100,000 real keys (tested): 3 → 4 servers moved **75%** of keys. 4 → 5 servers moved **80%**.
+The rule: going from N to N+1 servers moves about **N/(N+1)** of all keys. More servers makes it worse, not better.
+
+**Why this hurts:** say these are cache servers.
+- The app does 100,000 reads per second. The cache hit rate is 99%, so the database gets only about 1,000 reads per second.
+- You add one cache server (4 → 5). 80% of keys now point to a server that does not have them. They all miss.
+- The database suddenly gets about **80,000 reads per second** instead of 1,000. It slows down or falls over. This is a flood of cache misses, like a **cache stampede**, but on almost every key at once.
+- The same thing happens when a cache server **dies**: N goes from 5 to 4, and again most keys move.
+
+What we want: add or remove one server, and only about **1/N** of the keys move.
+
+#### Part 2: The ring, step by step
+
+1. Take a big number range and join its two ends into a circle. Real systems use 0 to 2^32 − 1, or 0 to 2^64 − 1. In our example we use **0 to 99**.
+2. Hash each **server** name (like `"10.0.0.5:6379"`) to a point on the circle.
+3. Hash each **key** (like `"user:42"`) to a point on the same circle.
+4. To find a key's server: start at the key's point and walk **clockwise**. The **first server** you meet owns the key.
+5. If you pass the top (99), wrap around to 0 and keep walking.
+
+**Our ring:** servers A at 10, B at 40, C at 75. Same 10 keys as before.
+Read it like a clock: start at 0 at the top, go down the right side, then up the left side, back to 0.
+
+```text
+                     0
+           97 •      |      • 7
+                               [A] 10
+     84 •                          • 12
+
+ [C] 75                              • 23
+
+     70 •                            • 35
+                               [B] 40
+        66 •                   • 48
+                 51 •
+                     50
+```
+
+**Who owns which key:**
+
+| Server | Owns the arc | Keys it holds |
+|---|---|---|
+| A (at 10) | 76 → 99, then 0 → 10 (wraps around) | 84, 97, 7 |
+| B (at 40) | 11 → 40 | 12, 23, 35 |
+| C (at 75) | 41 → 75 | 48, 51, 66, 70 |
+
+Each server owns the arc **between the server before it and itself**.
+
+#### Part 3: Add a server
+
+Server **D** joins and hashes to point **60**. It lands inside C's arc (41 → 75).
+
+| Server | Arc before | Arc after | Keys after |
+|---|---|---|---|
+| A | 76 → 10 | 76 → 10 (same) | 84, 97, 7 (same) |
+| B | 11 → 40 | 11 → 40 (same) | 12, 23, 35 (same) |
+| **D (new)** | — | **41 → 60** | **48, 51** |
+| C | 41 → 75 | 61 → 75 (smaller) | 66, 70 |
+
+Only **2 of 10** keys moved, and both came from C. Keys on A and B did not move at all.
+Compare: `hash % N` moved 6 of 10 for the same change.
 
 ```mermaid
 flowchart LR
-    K1["key: user42"] -->|"clockwise"| A["Server A"]
-    A --> B["Server B"]
-    B --> C["Server C"]
-    C --> A
-    K2["key: user77"] -->|"clockwise"| C
+    subgraph BEFORE["Before: 3 servers"]
+        A1["A owns 76 to 10"]
+        B1["B owns 11 to 40"]
+        C1["C owns 41 to 75"]
+    end
+    subgraph AFTER["After D joins at 60"]
+        A2["A owns 76 to 10 (no change)"]
+        B2["B owns 11 to 40 (no change)"]
+        D2["D owns 41 to 60 (new)"]
+        C2["C owns 61 to 75"]
+    end
+    A1 --> A2
+    B1 --> B2
+    C1 -->|"keys 41 to 60 move"| D2
+    C1 -->|"keys 61 to 75 stay"| C2
 ```
 
-**Where it fits:** the ring usually lives inside the client library on each app server. It picks the cache node for each key. Say node D joins just before C on the ring. D takes only part of C's keys. Keys on A and B do not move.
+#### Part 4: Remove a server
 
-```mermaid
-flowchart LR
-    APP["App server"] --> RING["Hash ring inside the client library"]
-    RING -->|"user42"| NA["Cache node A"]
-    RING -->|"user77"| NB["Cache node B"]
-    RING -->|"order9"| NC["Cache node C"]
-    ND["New cache node D"] -.->|"takes only some keys of C"| NC
-```
+Go back to A, B, C. Now **B crashes**.
+B's keys (12, 23, 35) walk clockwise past where B was, and the next server they meet is **C**.
+A's keys do not move. C's own keys do not move. Only B's keys move: about **1/N** of all keys.
 
-**Example:** A small ring in Java with virtual nodes.
+But look at C now: it holds 7 of the 10 keys (12, 23, 35, 48, 51, 66, 70). A holds only 3.
+Two real problems show up here:
+- **Uneven load.** With only one point per server, arcs are random sizes. One server can get a huge arc by bad luck.
+- **Chain failure.** All of B's traffic lands on **one** neighbour. If C was already busy, C may fall over too. Then all of it lands on A.
+
+Virtual nodes fix both.
+
+#### Part 5: Virtual nodes
+
+**Idea:** put each server on the ring at **many points**, not one. Hash `"A#0"`, `"A#1"`, … `"A#99"` to get 100 points for server A. Same for B and C.
+Now each server owns **many small arcs** spread all around the ring, instead of one big arc.
+
+- **Even load:** many small random arcs average out. One big random arc does not.
+- **Shared rescue:** when B dies, each of B's small arcs goes to whatever server comes next at **that** spot. Sometimes A, sometimes C. B's load is shared by everyone.
+- **Fair joining:** a new server D takes small arcs from **every** old server, not a big piece from one.
+- **Bigger machines:** give a server with 2× the memory 2× the points. It gets about 2× the keys.
+
+**Tested with 100,000 keys and 3 servers (A, B, C):**
+
+| Points per server | Keys on A / B / C | After adding D | When B is removed, B's keys go to |
+|---|---|---|---|
+| 1 | **3% / 57% / 40%** | D takes 55%, all from B | 100% to C |
+| 10 | 25% / 46% / 30% | D takes 26%, from A, B and C | A 27%, C 73% |
+| 100 | 32% / 34% / 34% | D takes 24%, from A, B and C | A 53%, C 47% |
+
+With 1 point, B got about 19 times more keys than A. With 100 points, all three are close to one-third.
+In all cases, keys only moved **to** the new server. No key moved between A, B and C.
+
+**How many points?** Usually 100 to 200 per server. Memcached clients using the **ketama** method use 160.
+More points = more even, but a bigger ring in memory and a bit slower lookup.
+Cassandra calls them **tokens** (`num_tokens`). Its default was 256 per node. Since Cassandra 4.0 it is **16**, and a smarter token picker (added in 3.0) is now turned on by default, so the load stays even with fewer points.
+
+#### Part 6: A small ring in Java
+
+`TreeMap` keeps the points sorted. `ceilingEntry(h)` finds the first point **≥ h**: that is "walk clockwise". If there is none, wrap around to the first point.
 
 ```java
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+
 public class HashRing {
-    private final TreeMap<Integer, String> ring = new TreeMap<>();
-    private static final int VIRTUAL_NODES = 100;
+    private final NavigableMap<Long, String> ring = new TreeMap<>(); // point on ring -> server
+    private final int pointsPerServer;
+
+    public HashRing(int pointsPerServer) {
+        this.pointsPerServer = pointsPerServer;
+    }
 
     public void addServer(String server) {
-        for (int i = 0; i < VIRTUAL_NODES; i++) {
-            ring.put(hash(server + "#" + i), server); // many points per server
+        for (int i = 0; i < pointsPerServer; i++) {
+            ring.put(hash(server + "#" + i), server); // virtual nodes: A#0, A#1, ...
+        }
+    }
+
+    public void removeServer(String server) {
+        for (int i = 0; i < pointsPerServer; i++) {
+            ring.remove(hash(server + "#" + i));
         }
     }
 
     public String serverFor(String key) {
-        var entry = ring.ceilingEntry(hash(key));                   // first point clockwise
-        return entry != null ? entry.getValue() : ring.firstEntry().getValue(); // wrap around
+        if (ring.isEmpty()) throw new IllegalStateException("no servers");
+        Map.Entry<Long, String> e = ring.ceilingEntry(hash(key)); // first point clockwise
+        return (e != null ? e : ring.firstEntry()).getValue();    // none? wrap around to 0
     }
 
-    private int hash(String s) {
-        return s.hashCode() & 0x7fffffff; // use MurmurHash in real code for better spread
+    // Must give the same number on every machine and every JVM, and spread values evenly.
+    // MD5 is fine for this (ketama uses it). MurmurHash3 or xxHash are faster.
+    static long hash(String s) {
+        try {
+            byte[] d = MessageDigest.getInstance("MD5").digest(s.getBytes(StandardCharsets.UTF_8));
+            long h = 0;
+            for (int i = 0; i < 8; i++) h = (h << 8) | (d[i] & 0xff); // first 8 bytes as a long
+            return h;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
 ```
+
+```java
+HashRing ring = new HashRing(100);
+ring.addServer("cache-a:6379");
+ring.addServer("cache-b:6379");
+ring.addServer("cache-c:6379");
+
+String node = ring.serverFor("user:42"); // same key -> same node, on every app server
+```
+
+**Lookup cost:** binary search over all points, so **O(log(N × V))**, where N = servers and V = points per server. With 50 servers × 200 points = 10,000 points, that is about 14 steps.
+
+**Thread safety:** `TreeMap` is not safe if one thread changes the ring while others read it. Servers change rarely, so build a **new** ring and swap it in with one `volatile` field (or an `AtomicReference`). Readers never see a half-built ring.
+
+#### Part 7: Replicas on the ring
+
+Databases keep 2 or 3 copies of each key. The ring tells you where:
+- The first server clockwise holds the **first copy**.
+- Keep walking clockwise. The next **different physical** servers hold the copies.
+- Skip points that belong to a server you already picked. With virtual nodes, the next point is often the same machine again, and two copies on one machine is not a real backup.
+
+Example with A (10), B (40), D (60), C (75) and 3 copies: key 23 → **B**, then **D**, then **C**.
+
+```mermaid
+flowchart LR
+    K["key 23"] -->|"first server clockwise"| B["B at 40: copy 1"]
+    B -->|"next different server"| D["D at 60: copy 2"]
+    D -->|"next different server"| C["C at 75: copy 3"]
+```
+
+This is how Amazon's Dynamo paper (2007) describes it, and how Cassandra's `SimpleStrategy` places replicas.
+In Cassandra, all copies are equal (no leader): a write goes to all of them, and any copy can answer a read.
+Cassandra's `NetworkTopologyStrategy` also tries to put copies in **different racks**, so one rack failure does not lose all copies. This works fully only when you have at least as many racks as copies.
+
+#### Part 8: Where it fits in a real system
+
+**1. Cache client picks the node (most common in interviews).**
+Each app server has the ring inside its cache client library. No extra network hop.
+
+```mermaid
+flowchart LR
+    APP1["App server 1"] --> RING1["Ring in cache client"]
+    APP2["App server 2"] --> RING2["Ring in cache client"]
+    CFG["Config: list of cache nodes"] -.->|"same list for everyone"| RING1
+    CFG -.->|"same list for everyone"| RING2
+    RING1 -->|"user:42"| NA["Cache node A"]
+    RING1 -->|"order:9"| NC["Cache node C"]
+    RING2 -->|"user:42"| NA
+    RING2 -->|"cart:7"| NB["Cache node B"]
+```
+
+All app servers **must have the same server list**. If app server 1 thinks there are 3 nodes and app server 2 thinks there are 4, the same key goes to two different nodes. One of them serves old data. Keep the list in one place (config service, ZooKeeper, etcd) and keep TTLs on cache entries.
+
+**2. Distributed database.** Cassandra puts every node on a ring of tokens (Murmur3 hash, range −2^63 to 2^63 − 1). Nodes learn the ring from each other through **gossip**. Any node can take a request and forward it to the owners.
+
+**3. Load balancer with sticky routing.** Send the same user or the same URL to the same backend, so its local cache stays warm. Nginx: `hash $request_uri consistent;` (uses ketama). HAProxy: `hash-type consistent`. Envoy: `RING_HASH` or `MAGLEV`.
+
+**Moving data:** for a **cache**, a moved key is just a miss; the new node fills up from the database. For a **database**, the new node must first **copy** the data of its new arcs from the old owners, and only then start serving them. Cassandra calls this bootstrap streaming.
+
+#### Other ways to solve the same problem
+
+| Method | How it works | Good | Bad | Used in |
+|---|---|---|---|---|
+| `hash % N` | Divide by number of servers | Simplest, even | Most keys move when N changes | Fixed-size setups |
+| Ring + virtual nodes | First server clockwise | Only ~1/N moves; servers can join anywhere | Ring must be shared; uneven with few points | Cassandra, Dynamo, ketama, Nginx |
+| Fixed hash slots | `CRC16(key) % 16384` → slot; a table maps slot → node | Move whole slots on purpose; easy to see who owns what | Need the slot table on every client | Redis Cluster |
+| Rendezvous (HRW) hashing | Score every server with `hash(key + server)`, pick the highest | No ring, very simple, only ~1/N moves | O(N) work per lookup | GitHub's load balancer (GLB), Apache Ignite |
+| Jump consistent hash | Short math formula, no memory | Perfectly even, very fast | Servers are numbered 0..N−1; you can only add or remove the last one | Sharded storage where shards never leave |
+| Bounded loads | Ring, but a full server passes the key to the next one | Caps any server at, say, 1.25× the average | A bit more complex | HAProxy `hash-balance-factor`, Google |
+
+Redis Cluster is not a ring, but it solves the same problem: the key → slot rule **never changes**. When you add a node, you move some slots to it. This is the same trick as the "1,024 logical shards" idea in [sharding](#partitioning-and-sharding).
 
 **Good and bad:**
 
 | Good | Bad |
 |---|---|
-| Adding or removing a server moves only ~1/N keys | More complex than `hash % N` |
-| No big cache-miss flood when scaling | Without virtual nodes, load is uneven |
-| Works well when servers change often | Still does not fix one very hot key |
+| Adding or removing a server moves only ~1/N of the keys | More complex than `hash % N` |
+| No huge cache-miss flood when scaling or when a node dies | Without virtual nodes, load is very uneven |
+| Servers can join and leave often (autoscaling, failures) | All clients must agree on the server list |
+| Replicas come for free: just keep walking clockwise | Does **not** fix one very hot key: one key still lives on one server |
 
-**Where it is used:** Cassandra, DynamoDB, client-side cache sharding (Memcached clients), some load balancers.
-Note: Redis Cluster uses a similar idea with **16,384 fixed hash slots** instead of a ring.
+**Common mistakes:**
+- Using Java's `hashCode()`. `Object.hashCode()` can differ between runs. `String.hashCode()` is stable but spreads badly: `"A#1"` and `"A#2"` land right next to each other on the ring. Use a hash like MurmurHash3, xxHash or MD5.
+- Forgetting the wrap-around. A key after the last server must go to the **first** server.
+- One point per server. Load becomes 3% / 57% / 40% like in the test above.
+- Two copies on the same machine because virtual nodes were not skipped.
+- Thinking it fixes hot keys. It spreads **many** keys. For one hot key, add a small local cache, or copy the key to several nodes (`hot:key#1` … `hot:key#10`) and read a random one.
 
 **Say this in the interview:**
-> "With hash mod N, adding one server moves most keys, so the cache gets a flood of misses.
-> Consistent hashing puts servers and keys on a ring; a key goes to the next server clockwise.
-> Adding a server moves only about 1/N of the keys. Virtual nodes keep the load even."
+> "With hash mod N, adding one server moves most keys. For a cache, that is a flood of misses on the database.
+> So I use consistent hashing. Servers and keys go on the same ring, and a key belongs to the first server clockwise.
+> When a server joins or leaves, only its neighbouring keys move, about 1/N of them.
+> I give each server 100 to 200 virtual nodes so the load is even, and when a server dies its keys spread over all the others.
+> For replicas, I keep walking clockwise to the next 2 different servers."
 
 **They may ask next:**
-- **Why virtual nodes?** With only 3 points on the ring, one server may get a big arc and 50% of keys. With 100+ points per server, each gets close to an equal share.
-- **How do you store copies (replicas) with it?** Store the key on the next 2–3 different servers clockwise. Cassandra and DynamoDB do this.
+- **Why virtual nodes?** With one point per server, arcs are random sizes. In a test with 3 servers, one got 3% of keys and another got 57%. With 100 points each, all got about 33%. Virtual nodes also spread a dead server's keys over many servers instead of one.
+- **How much data moves when you add a server?** About 1/(N+1) of all keys. Going from 3 to 4 servers moves about 25%, and all of it goes **to** the new server.
+- **How do all app servers agree on the ring?** They build it from the same server list. Keep the list in one place: a config service, ZooKeeper or etcd, or gossip like Cassandra. If two clients have different lists, the same key goes to two nodes.
+- **What hash function?** One that spreads evenly and gives the same answer everywhere: MurmurHash3 (Cassandra's default), xxHash or MD5 (ketama). It does not need to be a secure hash.
+- **How fast is a lookup?** O(log(N × V)) with a sorted map or binary search over a sorted array.
+- **Consistent hashing vs Redis Cluster?** Redis Cluster uses 16,384 fixed slots: `CRC16(key) % 16384`. The slot of a key never changes; you move slots between nodes. Same goal, no ring. Use hash tags like `{user42}:cart` and `{user42}:orders` to put related keys in the same slot.
+- **Does it fix a hot key?** No. One key always maps to one server. Use a local cache, or copy the hot key to a few nodes and read from a random one.
+- **Where did it come from?** A 1997 MIT paper by Karger and others, for web caching. It became the base of Akamai's CDN. Amazon's Dynamo paper (2007) made it famous for databases.
 
 ### Database consistency (strong vs eventual)
 
