@@ -1,8 +1,9 @@
 # Interview Prep 2026: static site served by nginx.
-# Build context MUST be the repo root (the build reads ../docs and ../README.md):
-#   docker build -f app/Dockerfile -t prep-cards .
+# This file sits at the repo root so the default build context is the repo root
+# (the build reads docs/, README.md and app/).
+#   docker build -t prep-cards .
 #   docker run -p 8080:80 prep-cards
-# Dokploy: Build type "Dockerfile", Docker File "app/Dockerfile", Docker Context Path "." (repo root).
+# Dokploy: Build Path "/", Build type "Dockerfile", Docker File "Dockerfile", Docker Context Path "." or empty.
 
 FROM node:22-alpine AS build
 WORKDIR /repo

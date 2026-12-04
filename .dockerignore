@@ -1,0 +1,9 @@
+# Build context = repo root. Keep it small: only README.md, docs/ and app/ are needed.
+**/.git
+**/node_modules
+**/.env
+.claude
+reels
+app/dist
+app/.vercel
+senior_engineering_interview_guide.md

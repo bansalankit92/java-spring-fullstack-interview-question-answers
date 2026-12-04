@@ -38,11 +38,11 @@ Node 18 or newer. Nothing to install.
 
 ## Deploy on Dokploy (Docker)
 
-`app/Dockerfile` builds the cards with Node, then serves `dist/` with nginx (`app/nginx.conf`).
+The `Dockerfile` at the repo root builds the cards with Node, then serves `dist/` with nginx (`app/nginx.conf`). It lives at the root on purpose: the build reads `docs/` and `README.md`, and Dokploy (recent versions) uses the Dockerfile's own folder as the build context when Docker Context Path is empty.
 
 1. Create an application from the GitHub repo.
 2. Build type: **Dockerfile**.
-3. Docker File: `app/Dockerfile`. Docker Context Path: `.` (the repo root, because the build reads `docs/` and `README.md`).
+3. Build Path (Provider section): `/`. Docker File: `Dockerfile`. Docker Context Path: `.` or empty.
 4. Add your domain with Container Port **80** (nginx also listens on **3000**, Dokploy's default, so either works).
    If you see "Bad Gateway", the domain's Container Port does not match: set it to 80.
 5. Turn on auto deploy, so every push rebuilds with the latest answers.
@@ -50,11 +50,11 @@ Node 18 or newer. Nothing to install.
 Test it locally the same way:
 
 ```bash
-docker build -f app/Dockerfile -t prep-cards .   # run from the repo root
+docker build -t prep-cards .                      # run from the repo root
 docker run -p 8080:80 prep-cards                  # http://localhost:8080
 ```
 
-`app/Dockerfile.dockerignore` keeps `.git` and build output out of the image.
+The root `.dockerignore` keeps `.git`, `reels/`, `.env` and build output out of the build context.
 
 ## Security note
 
@@ -85,7 +85,7 @@ Edit `decks.json`:
 | `decks.json` | Which files become which topics |
 | `serve.mjs` | Tiny local server for `dist/` |
 | `vercel.json` | Build settings for Vercel |
-| `Dockerfile`, `nginx.conf`, `Dockerfile.dockerignore` | Docker image for Dokploy or any Docker host |
+| `nginx.conf` (plus `/Dockerfile` and `/.dockerignore` at the repo root) | Docker image for Dokploy or any Docker host |
 | `og-image.svg` → `og-image.png` | Link-preview image (1200×630). Edit the SVG, then re-export the PNG |
 
 SEO: `index.html` has the meta description, canonical URL, Open Graph / Twitter tags and JSON-LD (WebSite, WebApplication, LearningResource, SoftwareSourceCode, Person). `build.mjs` fills in the build date and card count, writes a crawlable topic list into the page, and generates `robots.txt` and `sitemap.xml`.

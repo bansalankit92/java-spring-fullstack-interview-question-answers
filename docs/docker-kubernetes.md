@@ -510,7 +510,7 @@ CMD ["node", "--max-old-space-size=384", "dist/server.js"]
 4. Set `--max-old-space-size` to about 75% of the memory limit (512 MiB limit → 384).
 5. Run one Node process per container. Let Kubernetes scale, not the `cluster` module. See [Scaling Node.js](nodejs.md#scaling-nodejs).
 
-The repo's own [app/Dockerfile](../app/Dockerfile) is a real example of this pattern: a `node:22-alpine` stage builds a static site, and the final `nginx` stage contains only the built files.
+The repo's own [Dockerfile](../Dockerfile) is a real example of this pattern: a `node:22-alpine` stage builds a static site, and the final `nginx` stage contains only the built files.
 
 **Say this in the interview:**
 
