@@ -526,6 +526,66 @@
       ]
     },
     {
+      "id": "fde",
+      "group": "Forward Deployed Engineer",
+      "title": "Forward Deployed Engineer (FDE)",
+      "blurb": "The role, roadmap.sh mapped, decomposition round, customer system design, resume, 6-week plan",
+      "sources": [
+        {
+          "path": "docs/forward-deployed-engineer.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "fpy",
+      "group": "Forward Deployed Engineer",
+      "title": "Python for Java engineers",
+      "blurb": "Python side by side with Java, asyncio and the GIL, pandas, FastAPI, pytest, coding-round idioms",
+      "sources": [
+        {
+          "path": "docs/python-for-java-engineers.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "fdata",
+      "group": "Forward Deployed Engineer",
+      "title": "Data engineering",
+      "blurb": "Pipelines, Airflow, Spark, warehouses and lakehouse, dbt, SCD2, CDC, data quality",
+      "sources": [
+        {
+          "path": "docs/data-engineering.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "fint",
+      "group": "Forward Deployed Engineer",
+      "title": "Enterprise integration",
+      "blurb": "Legacy systems, SSO with SAML/OIDC, SCIM, PrivateLink, Terraform, SOC 2, HIPAA, GDPR",
+      "sources": [
+        {
+          "path": "docs/enterprise-integration.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "fcust",
+      "group": "Forward Deployed Engineer",
+      "title": "Customer skills for FDEs",
+      "blurb": "Discovery, scoping, the Delta, exec updates, bad news, UAT, ROI",
+      "sources": [
+        {
+          "path": "docs/fde-customer-skills.md",
+          "level": 3
+        }
+      ]
+    },
+    {
       "id": "dk",
       "group": "Production",
       "title": "Docker and Kubernetes",

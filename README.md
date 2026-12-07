@@ -58,6 +58,7 @@ Answers are written in **simple English**, with a real-life story first, a small
   - [Redis](#redis)
   - [Akka](#akka)
 - [AI and LLMs](#ai-and-llms)
+- [Forward Deployed Engineer (FDE)](#forward-deployed-engineer-fde)
 - [Production-ready apps](#production-ready-apps)
 - [Questions to ask the interviewer](#questions-to-ask-the-interviewer)
 - [Open source contributions](#open-source-contributions)
@@ -104,6 +105,8 @@ Every answer follows the same shape:
 | 8 | Mixed, timed (like a real interview) |
 
 The 2-week plan uses weeks 1–2 only, mixed. The 1-month plan uses weeks 1–4.
+
+**Switching to a Forward Deployed Engineer role?** Use the [6-week FDE plan](docs/forward-deployed-engineer.md#6-week-fde-plan) instead. It adds Python, data engineering, enterprise integration and customer skills on top of this guide.
 
 ### 2-week plan
 
@@ -1703,6 +1706,20 @@ Senior backend interviews now often ask how you would build with LLMs. Start wit
 | [Inference, fine-tuning and local models](docs/ai-inference-training.md) | Prompt vs RAG vs fine-tune, GPU memory math, quantization, Ollama / llama.cpp / vLLM, LoRA on your own docs, running it locally |
 | [AI projects end to end](docs/ai-projects.md) | OCR (English + Hindi), an astrology chart explainer, a granth assistant that answers only from one scripture |
 | [Coding with AI assistants](docs/ai-coding-assistants.md) | The workflow that works, giving context, reviewing AI code, security, how to talk about AI in interviews |
+
+## Forward Deployed Engineer (FDE)
+
+A Forward Deployed Engineer is a software engineer who works inside a customer's company and builds whatever it takes to make the product work there: data pipelines, integrations with old systems, single sign-on, AI features.
+The role started at Palantir and is now hired for by Palantir, Databricks, Snowflake, Ramp, Scale AI, OpenAI, Anthropic and the big clouds.
+These pages follow the [roadmap.sh FDE roadmap](https://roadmap.sh/forward-deployed-engineer) and fill the gaps a Java/Spring backend engineer has. Start with the hub page and its [6-week FDE plan](docs/forward-deployed-engineer.md#6-week-fde-plan).
+
+| Topic | What's inside |
+|---|---|
+| [Forward Deployed Engineer: role, roadmap, interview](docs/forward-deployed-engineer.md) | What an FDE does, the Delta, FDE vs SWE vs solutions architect, all roadmap.sh topics mapped to this guide, the decomposition round, customer-framed system design, client role-plays, resume, 2 portfolio projects, the 6-week plan |
+| [Python for Java engineers](docs/python-for-java-engineers.md) | Python side by side with Java, the traps, asyncio and the GIL, pandas, a FastAPI service, pytest, and coding-round idioms with 6 problems in both languages |
+| [Data engineering](docs/data-engineering.md) | Batch vs streaming, ETL vs ELT, Airflow, Spark/PySpark, warehouse vs lakehouse, dbt, star schema and SCD2, CDC, data quality, Palantir Foundry, "unify three legacy sources" design |
+| [Enterprise integration](docs/enterprise-integration.md) | Legacy systems, system of record, idempotent sync, Salesforce/SAP/Workday, OAuth/OIDC/SAML, SCIM, customer VPC and air-gapped installs, PrivateLink, Terraform, SOC 2, HIPAA, GDPR, PII with LLMs, day-2 operations |
+| [Customer skills for FDEs](docs/fde-customer-skills.md) | Discovery and scoping, finding the Delta, walking skeleton, options memos, stakeholder maps, executive updates, delivering bad news, UAT, ROI, one running customer story |
 
 ## Production-ready apps
 
