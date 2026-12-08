@@ -409,7 +409,7 @@
         if (cb.checked && k < 0) arr.push(n);
         if (!cb.checked && k >= 0) arr.splice(k, 1);
         save(); renderPlan();
-        if (cb.checked) toast("Day " + n + " done. Commit it as day-" + String(n).padStart(2, "0"));
+        if (cb.checked) toast("Day " + n + " done. Commit it as " + (t === "fde" ? "fde-day-" : "day-") + String(n).padStart(2, "0"));
       });
     });
   }

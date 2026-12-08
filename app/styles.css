@@ -115,6 +115,7 @@ mark { background: var(--hl); color: var(--hl-ink); padding: 0 2px; border-radiu
 /* plan */
 .seg { display: inline-flex; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap; }
 .seg button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+@media (max-width: 380px) { .seg button { padding: 8px 10px; } }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .plan-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .plan-sum b { font: 700 26px var(--display); font-variant-numeric: tabular-nums; }

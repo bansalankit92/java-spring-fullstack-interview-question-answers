@@ -241,22 +241,40 @@ function linksIn(fromRel, text) {
   }
   return ids;
 }
+// Plans live in README (2w, 1m, 2m) and in the FDE hub doc (fde). Same table format everywhere:
+// a plan heading, optional "**Week N: label**" lines, then "| day | topic | practice | done |" rows.
+const PLAN_SOURCES = [
+  { rel: cfg.readme, keys: { "2-week plan": "2w", "1-month plan": "1m", "2-month plan": "2m" } },
+  // Short label so 4 buttons fit on one row of a 390px phone.
+  { rel: "docs/forward-deployed-engineer.md", keys: { "6-week FDE plan": "fde" }, labels: { fde: "FDE" } },
+];
 function parsePlans() {
-  const rel = cfg.readme, lines = read(rel).split("\n");
-  const keys = { "2-week plan": "2w", "1-month plan": "1m", "2-month plan": "2m" };
   const plans = {}, top20 = [];
-  let cur = null, week = null, inTop = false;
-  for (const l of lines) {
-    let m = /^###\s+(.+?)\s*$/.exec(l);
-    if (m) { cur = keys[m[1]] ? (plans[keys[m[1]]] = { label: m[1].replace(" plan", ""), hours: "", days: [] }) : null; week = null; continue; }
-    if (/^##\s/.test(l)) { cur = null; inTop = /^##\s+Top 20/.test(l); continue; }
-    if (inTop && (m = /^\|\s*\d+\s*\|(.*)\|\s*$/.exec(l))) { top20.push(...linksIn(rel, m[1]).filter((id) => !top20.includes(id))); continue; }
-    if (!cur) continue;
-    if (!cur.hours && (m = /About \*\*(.+?)\*\*/.exec(l))) cur.hours = m[1];
-    if ((m = /^\*\*Week (\d+):\s*(.+?)\*\*\s*$/.exec(l))) { week = `Week ${m[1]} · ${m[2]}`; continue; }
-    if ((m = /^\|\s*(\d+)\s*\|(.*)\|\s*$/.exec(l))) {
-      const cols = m[2].split("|").map((s) => s.trim());
-      cur.days.push({ n: +m[1], week, label: plain(cols[0]), extra: plain(cols[1] || ""), ids: linksIn(rel, m[2]) });
+  for (const src of PLAN_SOURCES) {
+    const rel = src.rel, isReadme = rel === cfg.readme;
+    if (!isReadme && !fs.existsSync(path.join(ROOT, rel))) continue;
+    let cur = null, level = 0, week = null, inTop = false, fence = false, dayTable = true;
+    for (const l of read(rel).split("\n")) {
+      if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; }
+      if (fence) continue;
+      let m = /^(#{2,3})\s+(.+?)\s*$/.exec(l);
+      if (m) {
+        const lv = m[1].length, key = src.keys[m[2]];
+        if (key) { cur = plans[key] = { label: (src.labels && src.labels[key]) || m[2].replace(" plan", ""), hours: "", days: [] }; level = lv; week = null; }
+        else if (cur && lv <= level) cur = null;
+        if (isReadme && lv === 2) inTop = /^Top 20/.test(m[2]);
+        continue;
+      }
+      if (inTop && (m = /^\|\s*\d+\s*\|(.*)\|\s*$/.exec(l))) { top20.push(...linksIn(rel, m[1]).filter((id) => !top20.includes(id))); continue; }
+      if (!cur) continue;
+      // Only "| Day | ... |" tables are plan days; skip side tables like "| Week | Focus |".
+      if ((m = /^\|\s*([A-Za-z][^|]*?)\s*\|/.exec(l))) { dayTable = m[1] === "Day"; continue; }
+      if (!cur.hours && (m = /About \*\*(.+?)\*\*/.exec(l))) cur.hours = m[1];
+      if ((m = /^\*\*Week (\d+):\s*(.+?)\*\*\s*$/.exec(l))) { week = `Week ${m[1]} · ${m[2]}`; continue; }
+      if (dayTable && (m = /^\|\s*(\d+)\s*\|(.*)\|\s*$/.exec(l))) {
+        const cols = m[2].split("|").map((s) => s.trim());
+        cur.days.push({ n: +m[1], week, label: plain(cols[0]), extra: plain(cols[1] || ""), ids: linksIn(rel, m[2]) });
+      }
     }
   }
   return { plans, top20 };

@@ -16,10 +16,13 @@ Answers are written in **simple English**, with a real-life story first, a small
   - [2-week plan](#2-week-plan)
   - [1-month plan](#1-month-plan)
   - [2-month plan](#2-month-plan)
+  - [6-week FDE plan](#6-week-fde-plan)
 - [Crash course (last-minute preparation)](#crash-course-last-minute-preparation)
   - [The day before (about 6 hours)](#the-day-before-about-6-hours)
   - [The last hour](#the-last-hour)
   - [One-page sheet](#one-page-sheet)
+  - [FDE interview: the day before](#fde-interview-the-day-before-about-6-hours)
+  - [FDE one-page sheet](#fde-one-page-sheet)
 - [Top 20 questions to master first](#top-20-questions-to-master-first)
 - [Behavioral questions](#behavioral-questions)
 - [System Design](#system-design)
@@ -106,7 +109,7 @@ Every answer follows the same shape:
 
 The 2-week plan uses weeks 1–2 only, mixed. The 1-month plan uses weeks 1–4.
 
-**Switching to a Forward Deployed Engineer role?** Use the [6-week FDE plan](docs/forward-deployed-engineer.md#6-week-fde-plan) instead. It adds Python, data engineering, enterprise integration and customer skills on top of this guide.
+**Switching to a Forward Deployed Engineer role?** Use the [6-week FDE plan](#6-week-fde-plan) instead. It adds Python, data engineering, enterprise integration and customer skills on top of this guide.
 
 ### 2-week plan
 
@@ -266,6 +269,23 @@ For: building strong depth while applying for jobs. About **3–4 hours a day**.
 | 55 | **Full mock loop:** coding + system design + behavioral | Fix gaps |
 | 56 | [Crash course](#crash-course-last-minute-preparation) + rest | Final commit |
 
+### 6-week FDE plan
+
+For: a Java/Spring engineer moving to a **Forward Deployed Engineer** role at an enterprise-software company (Palantir, Databricks, Snowflake, Ramp, Scale AI). About **3–4 hours a day** for 42 days. Day 7 of each week is a mock and revision day.
+
+The full day-by-day plan, with a link for every topic and 2 coding problems a day (in Python), is on the FDE page: **[6-week FDE plan](docs/forward-deployed-engineer.md#6-week-fde-plan)**. It is also a track in the [study app](https://interviewprep.ankitbansal.dev/), next to the 2-week, 1-month and 2-month plans.
+
+| Week | Focus | You finish the week with |
+|---|---|---|
+| 1 | The FDE role + [Python for Java engineers](docs/python-for-java-engineers.md) | Your one-minute "what an FDE does" answer; a FastAPI endpoint with pandas and 3 pytest tests; a timed Python coding mock |
+| 2 | [Data engineering](docs/data-engineering.md): pipelines, Airflow, Spark, dbt, star schema, CDC | An Airflow DAG with retries, a local PySpark job, a dbt model with tests, an SCD2 merge; a data design mock |
+| 3 | [Enterprise integration](docs/enterprise-integration.md): legacy systems, SSO, SCIM, customer VPC, Terraform, compliance | A sync design with a reconciliation report, the SAML login drawn from memory, a Terraform plan; a HIPAA design mock |
+| 4 | AI for FDEs (evals, agents, model choice) + portfolio project A | [Project A](docs/forward-deployed-engineer.md#project-a-legacy-erp-to-warehouse-integration): a messy legacy source synced into a warehouse, with dbt, reconciliation, SSO and Terraform |
+| 5 | [Customer skills](docs/fde-customer-skills.md) + decomposition practice + portfolio project B | [Project B](docs/forward-deployed-engineer.md#project-b-an-ops-agent-with-rag-evals-and-traces): an ops agent with RAG, evals and traces; 2 decomposition cases and 4 client role-plays done out loud |
+| 6 | Mock loops, resume, applying | A rewritten resume, 8 recorded stories, a practice take-home, 2 full mock loops, 10 applications sent |
+
+Commit each day as `fde-day-07: mock`.
+
 ## Crash course (last-minute preparation)
 
 You don't have time to learn new things now. Your goal is to **remember** and **speak clearly**.
@@ -324,6 +344,42 @@ You don't have time to learn new things now. Your goal is to **remember** and **
 - "Can I ask a question to understand this better?"
 - "Let me say what I understood, so we are on the same page."
 - "I have not used this directly, but here is how I would approach it."
+
+### FDE interview: the day before (about 6 hours)
+
+Applying for a **Forward Deployed Engineer** role? The coding and system design steps above still apply. FDE loops add three rounds most backend engineers never practise: **decomposition**, **customer-framed design** and **client simulation**. Spend the day on those.
+
+| Time | Do this |
+|---|---|
+| 45 min | Read [what an FDE does](docs/forward-deployed-engineer.md#what-an-fde-does-audit-evals-deploy), [the Delta](docs/forward-deployed-engineer.md#the-delta) and [FDE vs SWE vs solutions architect](docs/forward-deployed-engineer.md#fde-vs-software-engineer-vs-solutions-architect-vs-sales-engineer). Only the **In one line** and **Say this in the interview** parts. Practise "Why FDE and not a normal SWE role?" out loud ([answer shape](docs/forward-deployed-engineer.md#behavioral-questions-for-fdes)). |
+| 1.5 hours | One [decomposition round](docs/forward-deployed-engineer.md#the-decomposition-round) out loud with a 50-minute timer: [911 response times](docs/forward-deployed-engineer.md#case-1-reduce-911-emergency-response-times) or [fraud across 3 legacy banks](docs/forward-deployed-engineer.md#case-2-unify-fraud-detection-across-three-legacy-bank-systems). Read the sample answer only after you finish. |
+| 1 hour | One [customer-framed design](docs/forward-deployed-engineer.md#customer-framed-system-design): the [private HIPAA RAG](docs/forward-deployed-engineer.md#design-1-private-rag-for-a-hipaa-healthcare-customer). For Palantir or Databricks, do [unify three legacy sources](docs/data-engineering.md#design-walkthrough-unify-three-legacy-sources-into-one-model) instead. |
+| 45 min | Two [client simulation](docs/forward-deployed-engineer.md#client-simulation-round) calls out loud: [the deployment slipped 3 weeks](docs/forward-deployed-engineer.md#role-play-1-the-deployment-slipped-three-weeks-the-cto-is-on-the-line) and [why the RAG can't be 100% accurate](docs/forward-deployed-engineer.md#role-play-2-why-cant-your-rag-system-be-100-accurate). Ask a friend to play the customer if you can. |
+| 45 min | Enterprise words they will test. Read only the **Say this** lines for [system of record](docs/enterprise-integration.md#system-of-record), [idempotent sync](docs/enterprise-integration.md#idempotent-sync-and-reconciliation), [OAuth, OIDC and SAML](docs/enterprise-integration.md#identity-oauth-20-oidc-and-saml), [SCIM](docs/enterprise-integration.md#scim-creating-and-removing-users-automatically) and [where the software runs](docs/enterprise-integration.md#where-the-software-runs-saas-customer-vpc-on-prem-air-gapped). |
+| 30 min | 2 graph/BFS problems in your interview language, to warm up. Python users: read [Python for the coding round](docs/python-for-java-engineers.md#python-for-the-coding-round). |
+| 30 min | Turn 3 of your STAR stories into [customer-impact stories](docs/forward-deployed-engineer.md#turning-a-backend-story-into-a-customer-impact-story). Read about the company's **customers**, not only its product. Pick 2 [questions to ask an FDE interviewer](docs/forward-deployed-engineer.md#questions-to-ask-an-fde-interviewer). |
+| Night | Stop. Sleep 7–8 hours. |
+
+### FDE one-page sheet
+
+**Decomposition round (50 minutes):**
+1. Clarify the goal (8 min): restate it, ask what "better" means in numbers, for whom, by when.
+2. Stakeholders and metrics (7 min): who uses it, who pays, who can say no. One main metric and 1–2 guardrails.
+3. Data (8 min): for each source, what it holds, who owns it, how fresh, how clean. Say "assumption" out loud.
+4. Workstreams (12 min): 4–6 pieces, ordered by **risk**, not by fun. The riskiest unknown (often data access) goes first.
+5. Walking skeleton (15 min): the thinnest end-to-end version in 2–4 weeks, how it grows, and what happens when it fails.
+
+**A hard customer call, in order:** headline first → impact for them → honest cause (own your part) → plan with dates → 2–3 options and the decision you need → stop and listen → close with who does what, by when.
+
+**Checklist for any customer design:** login (SSO with SAML or OIDC) and user sync (SCIM) · where it runs (SaaS, their VPC, on-prem, air-gapped) · private networking · the system of record for each piece of data · PII and compliance (SOC 2, HIPAA, GDPR) · audit logs · evals with their real questions · rollback · who runs it on day 2.
+
+**Lines that always work in FDE rounds:**
+- "Before I jump to a solution, let me ask a few questions about the goal."
+- "This is an assumption. I would check it in week one."
+- "Which system is the source of truth for this data?"
+- "The first version only reads and suggests. Nothing writes until people trust it."
+- "I won't promise a date until I check X. I will come back to you by 4 pm today."
+- "Part of this is on us. Here is what we are changing."
 
 ## Top 20 questions to master first
 
