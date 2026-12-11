@@ -316,6 +316,20 @@ const html = fs.readFileSync(path.join(APP, "index.html"), "utf8")
   .replaceAll("__BUILD_DATE__", today)
   .replaceAll("__CARD_COUNT__", String(allCards.length));
 fs.writeFileSync(path.join(DIST, "index.html"), html);
+
+// sw.js: offline support. It lists every file the app needs; the version changes whenever any of them does.
+const images = fs.existsSync(imgDir) ? fs.readdirSync(imgDir).map((f) => `content/images/${f}`) : [];
+const swLocal = ["./", `app.js?v=${hashOf("app.js")}`, `styles.css?v=${hashOf("styles.css")}`, "icon.svg", "manifest.webmanifest", "content/data.json", ...images];
+const swRemote = [...html.matchAll(/<(?:script[^>]*\ssrc|link[^>]*rel="stylesheet"[^>]*\shref)="(https:[^"]+)"/g)].map((m) => m[1].replaceAll("&amp;", "&"));
+const swTemplate = fs.readFileSync(path.join(APP, "sw.js"), "utf8");
+const swHash = crypto.createHash("sha256").update(html).update(JSON.stringify({ ...data, v: 0 })).update(swTemplate);
+for (const f of ["icon.svg", "manifest.webmanifest"]) swHash.update(fs.readFileSync(path.join(APP, f)));
+for (const f of images) swHash.update(fs.readFileSync(path.join(DIST, f)));
+const swVersion = swHash.digest("hex").slice(0, 12);
+fs.writeFileSync(path.join(DIST, "sw.js"), swTemplate
+  .replace("__SW_VERSION__", swVersion)
+  .replace("__SW_LOCAL__", () => JSON.stringify(swLocal))
+  .replace("__SW_REMOTE__", () => JSON.stringify(swRemote)));
 fs.writeFileSync(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n# For AI assistants: ${SITE}llms.txt\n`);
 
 // llms.txt (https://llmstxt.org): the app renders cards with JavaScript, which most AI crawlers do not run.

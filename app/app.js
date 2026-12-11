@@ -49,7 +49,9 @@
       route();
     })
     .catch(function () {
-      main.innerHTML = '<p class="note">Could not load the cards. Run <code>npm run build</code> in the app folder, then reload.</p>';
+      main.innerHTML = navigator.onLine === false
+        ? '<p class="note">You are offline and the cards are not saved on this device yet. Open the app once with internet; after that it works offline.</p>'
+        : '<p class="note">Could not load the cards. Check your connection and reload.</p>';
     });
 
   // ---------- markdown, code and diagrams ----------
@@ -518,5 +520,19 @@
       } catch (err) { toast("That file is not an Interview Prep progress file"); }
     };
     r.readAsText(file);
+  }
+
+  // ---------- offline (sw.js saves the app and every card on the device) ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      var first = !navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        var w = reg.installing;
+        if (!first || !w) return;
+        w.addEventListener("statechange", function () { if (w.state === "activated") toast("Saved on this device. Works offline now"); });
+      }).catch(function () { /* no offline support here: the app still works online */ });
+      // Ask the browser not to clear the saved cards when the phone runs low on space.
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    });
   }
 })();

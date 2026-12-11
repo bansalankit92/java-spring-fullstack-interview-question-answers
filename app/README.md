@@ -7,6 +7,7 @@ It also has the study plans (2 weeks, 1 month, 2 months) and a crash-revision mo
 
 - No framework and no npm packages. Plain HTML, CSS and JavaScript.
 - Libraries load from a CDN: [marked](https://marked.js.org) (markdown), [highlight.js](https://highlightjs.org) (code) and [Mermaid](https://mermaid.js.org) (diagrams).
+- Works offline. After the first visit, `sw.js` (a service worker) keeps the app, every card, the diagrams library and the fonts on the device, so the installed app opens with no internet. Each deploy makes a new `sw.js`, and the phone swaps in the new copy on its next visit with internet.
 - Progress (read cards, bookmarks, plan days, revision) is saved in the browser's `localStorage`. Use **Export / Import progress** on the home screen to move it to another device.
 
 ## How it works
@@ -83,6 +84,7 @@ Edit `decks.json`:
 | `app.js` | Routing, search, swipe reader, plan, revision, progress |
 | `build.mjs` | Markdown → cards → `dist/content/data.json` |
 | `decks.json` | Which files become which topics |
+| `sw.js` | Offline support (service worker). `build.mjs` fills in the version and the file list |
 | `serve.mjs` | Tiny local server for `dist/` |
 | `vercel.json` | Build settings for Vercel |
 | `nginx.conf` (plus `/Dockerfile` and `/.dockerignore` at the repo root) | Docker image for Dokploy or any Docker host |
