@@ -16,6 +16,7 @@ http.createServer((req, res) => {
   let file = path.normalize(path.join(DIST, url === "/" ? "index.html" : url));
   const rel = path.relative(DIST, file);
   const inside = rel && !rel.startsWith("..") && !path.isAbsolute(rel);
+  if (inside && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html"); // /q/… pages
   if (!inside || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, "index.html");
   res.writeHead(200, { "Content-Type": (TYPES[path.extname(file)] || "application/octet-stream") + "; charset=utf-8" });
   fs.createReadStream(file).pipe(res);

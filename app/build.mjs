@@ -7,6 +7,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildPages } from "./pages.mjs";
 
 const APP = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(APP, "..");
@@ -303,6 +304,7 @@ const staticHome = `<section class="static-home">
 ${[...new Set(decksOut.map((d) => d.group || "Topics"))].map((g) => `        <section class="group"><h2 class="group-title">${esc(g)}</h2><div class="decks">
 ${decksOut.filter((d) => (d.group || "Topics") === g).map((d) => `          <a class="deck" href="#/d/${d.id}"><b>${esc(d.title)}</b><span class="count">${d.count}</span><span class="meta">${esc(d.blurb)}</span></a>`).join("\n")}
         </div></section>`).join("\n")}
+        <p><a href="q/">Browse all ${decksOut.reduce((n, d) => n + d.chapters.length, 0)} questions as pages</a></p>
         <p class="note" id="loading">Loading cards…</p>
         <noscript><p class="note">This app needs JavaScript. You can read every answer on <a href="${esc(repoHome)}">GitHub</a>.</p></noscript>
       </section>`;
@@ -316,6 +318,9 @@ const html = fs.readFileSync(path.join(APP, "index.html"), "utf8")
   .replaceAll("__BUILD_DATE__", today)
   .replaceAll("__CARD_COUNT__", String(allCards.length));
 fs.writeFileSync(path.join(DIST, "index.html"), html);
+
+// SEO pages: one crawlable page per question (pages.mjs).
+const seo = buildPages({ ROOT, DIST, SITE, html, decks: decksOut, cards: cardsOut, allCards, cfg, plain });
 
 // sw.js: offline support. It lists every file the app needs; the version changes whenever any of them does.
 const images = fs.existsSync(imgDir) ? fs.readdirSync(imgDir).map((f) => `content/images/${f}`) : [];
@@ -357,11 +362,17 @@ const llms = [
   ]),
 ].join("\n");
 fs.writeFileSync(path.join(DIST, "llms.txt"), llms);
-fs.writeFileSync(path.join(DIST, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`);
+fs.writeFileSync(path.join(DIST, "sitemap.xml"), [
+  `<?xml version="1.0" encoding="UTF-8"?>`,
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+  `  <url><loc>${SITE}</loc><lastmod>${today}</lastmod></url>`,
+  ...seo.sitemap.map((u) => `  <url><loc>${SITE}${u.url}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}</url>`),
+  `</urlset>`, "",
+].join("\n"));
 
 const kb = Math.round(fs.statSync(path.join(DIST, "content", "data.json")).size / 1024);
 console.log(`Built ${allCards.length} cards in ${decksOut.length} decks (${kb} KB).`);
 for (const d of decksOut) console.log(`  ${d.title.padEnd(28)} ${String(d.count).padStart(4)} cards, ${d.chapters.length} chapters`);
 console.log(`Revision cards: ${crash.length}. Top 20 linked: ${top20.length}. Plans: ${Object.entries(plans).map(([k, p]) => `${k}=${p.days.length} days`).join(", ")}.`);
 console.log(`Links that open GitHub (not a card): ${external}.`);
+console.log(`SEO pages: ${seo.count} questions, ${decksOut.length} topics, sitemap ${seo.sitemap.length + 1} URLs.`);

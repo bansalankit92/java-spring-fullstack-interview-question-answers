@@ -219,6 +219,27 @@ body.wrap-code .md pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .src { margin: 16px 0 0; font-size: 12.5px; }
 .src a { color: var(--muted); }
 
+/* question pages (/q/…, built by pages.mjs) */
+.qpage { display: grid; gap: 16px; min-width: 0; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--muted); }
+.crumbs a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.crumbs [aria-current] { color: var(--muted); }
+.q-head { display: grid; gap: 6px; }
+.q-head .eyebrow { margin: 0; }
+.q-head h1 { font-size: 30px; }
+.q-meta { margin: 0; color: var(--muted); font-size: 14px; }
+.q-body { width: 100%; box-sizing: border-box; }
+.q-body > section + section { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.q-body > section > h2 { font-size: 22px; margin: 0 0 10px; scroll-margin-top: 16px; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pager a { display: grid; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14.5px; }
+.pager a[rel="next"], .pager span + a, .pager a:last-child:not([rel="prev"]) { text-align: right; }
+.pager small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.qindex { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.qindex h3 { font-size: 16px; margin: 0 0 6px; }
+.qindex h3 a { color: var(--ink); text-decoration: none; }
+.qindex ul { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 3px; }
+
 .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: 13.5px; z-index: 60; max-width: calc(100% - 32px); }
 .hidden-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

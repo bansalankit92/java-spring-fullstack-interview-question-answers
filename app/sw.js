@@ -45,14 +45,15 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || !req.url.startsWith("http")) return;
-  if (req.mode === "navigate") return e.respondWith(networkFirst(e, req.url, SHELL));
-  if (req.url.split("?")[0] === DATA) return e.respondWith(networkFirst(e, DATA, null));
+  if (req.mode === "navigate") return e.respondWith(networkFirst(e, req.url, true));
+  if (req.url.split("?")[0] === DATA) return e.respondWith(networkFirst(e, DATA, false));
   e.respondWith(cacheFirst(req));
 });
 
 // Page and cards: try the network first so a new deploy shows up at once.
-// Offline (or no answer within WAIT_MS), use the saved copy.
-function networkFirst(e, key, fallbackKey) {
+// Offline (or no answer within WAIT_MS), use the saved copy. A question page (/q/…) is saved once it is
+// visited; one that was never opened sends the reader to the app instead, which has every card offline.
+function networkFirst(e, key, isPage) {
   let saving = Promise.resolve();
   const net = fetch(e.request).then((res) => {
     if (res.ok) {
@@ -63,8 +64,13 @@ function networkFirst(e, key, fallbackKey) {
   });
   e.waitUntil(net.then(() => saving).catch(() => {}));
   return caches.open(CACHE).then(async (c) => {
-    const saved = (await c.match(key, { ignoreSearch: true })) || (fallbackKey && (await c.match(fallbackKey)));
-    if (!saved) return net;
+    const saved = await c.match(key, { ignoreSearch: true });
+    if (!saved) {
+      return net.catch(async () => {
+        if (isPage && key !== SHELL && (await c.match(SHELL))) return Response.redirect(SHELL, 302);
+        return Response.error();
+      });
+    }
     // A server error (502, 404 from a proxy) also falls back to the saved copy.
     return Promise.race([net.then((res) => (res.ok ? res : saved), () => saved), new Promise((r) => setTimeout(() => r(saved), WAIT_MS))]);
   });

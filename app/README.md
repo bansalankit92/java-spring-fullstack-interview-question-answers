@@ -17,6 +17,7 @@ It also has the study plans (2 weeks, 1 month, 2 months) and a crash-revision mo
    - revision flashcards from **"In one line"** + **"Say this in the interview"**,
    - the study plans and the top 20 list from the README tables.
 3. It writes everything to `dist/` (`dist/content/data.json` + the app files).
+4. `pages.mjs` also writes one real HTML page per question (see SEO below).
 
 The markdown in `docs/` stays the only source. Write or fix an answer, push, and the app shows it after the next deploy.
 
@@ -85,9 +86,25 @@ Edit `decks.json`:
 | `build.mjs` | Markdown → cards → `dist/content/data.json` |
 | `decks.json` | Which files become which topics |
 | `sw.js` | Offline support (service worker). `build.mjs` fills in the version and the file list |
+| `pages.mjs` | One HTML page per question, per topic, and `/q/` (all questions), for search engines |
+| `vendor/marked.esm.js` | marked 12.0.2 (MIT), used by the build to turn markdown into HTML. Same version the app loads from the CDN |
 | `serve.mjs` | Tiny local server for `dist/` |
 | `vercel.json` | Build settings for Vercel |
 | `nginx.conf` (plus `/Dockerfile` and `/.dockerignore` at the repo root) | Docker image for Dokploy or any Docker host |
 | `og-image.svg` → `og-image.png` | Link-preview image (1200×630). Edit the SVG, then re-export the PNG |
 
-SEO: `index.html` has the meta description, canonical URL, Open Graph / Twitter tags and JSON-LD (WebSite, WebApplication, LearningResource, SoftwareSourceCode, Person). `build.mjs` fills in the build date and card count, writes a crawlable topic list into the page, and generates `robots.txt` and `sitemap.xml`.
+## SEO
+
+The app uses hash links (`/#/c/…`). Google ignores everything after `#`, so to Google the app is one page. To fix that, the build also writes a real page for every question:
+
+| URL | What it is |
+|---|---|
+| `/q/` | All questions, grouped by topic |
+| `/q/<topic>/` | One topic and its questions |
+| `/q/<topic>/<question>/` | The full answer (every card of that chapter), already in the HTML |
+
+- Each page has its own title, meta description (the "In one line" answer), canonical URL, Open Graph tags and JSON-LD: `TechArticle` + `BreadcrumbList` (topic pages and `/q/`: `CollectionPage`). We do not use `FAQPage` (Google shows FAQ results only for government and health sites) or `QAPage` (meant for forums where users post answers).
+- The pages reuse the app's `index.html` shell and run `app.js` in page mode (`<body data-page>`): highlighting, diagrams, code buttons, theme. "Swipe through it as cards" opens the same card in the app.
+- `sitemap.xml` lists every page. `lastmod` and `dateModified` come from the last git commit of the source file, only when the build has full git history (not in Docker or a shallow CI clone, where the dates would be wrong).
+- The home page (`index.html`) still has the site-wide JSON-LD (WebSite, WebApplication, LearningResource, SoftwareSourceCode, Person), the crawlable topic list, and `robots.txt` and `llms.txt`.
+- Offline: a question page is saved once it is visited. A page never opened falls back to the app, which has every card.

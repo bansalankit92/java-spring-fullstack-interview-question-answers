@@ -1,0 +1,3 @@
+/reels
+# Remotion downloads its headless Chrome here when reel scripts run from the repo root
+/.remotion

@@ -36,8 +36,11 @@
   // ---------- data ----------
   var DATA, CARDS, DECKS, DECK = {}, ORDER = {}, TEXT = {};
   var main = $("#main");
+  // Page mode: a question page under /q/ (built by pages.mjs) already has its answer in the HTML.
+  // There the app only adds highlighting, diagrams, code buttons and the theme; it does not load the cards.
+  var PAGE = document.body.hasAttribute("data-page");
 
-  fetch("content/data.json", { cache: "no-cache" })
+  if (!PAGE) fetch("content/data.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       DATA = d; CARDS = d.cards; DECKS = d.decks;
@@ -152,6 +155,7 @@
   // ---------- router ----------
   window.addEventListener("hashchange", route);
   function route() {
+    if (PAGE) { if (/^#\//.test(location.hash)) location.replace("/" + location.hash); return; }
     if (!DATA) return;
     var parts = location.hash.replace(/^#\/?/, "").split("/").map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
     var a = parts[0], b = parts[1], c = parts[2];
@@ -206,6 +210,7 @@
         '<div class="tools"><button class="chip" type="button" id="exportBtn">Export progress</button>' +
         '<button class="chip" type="button" id="importBtn">Import progress</button><input class="hidden-file" type="file" id="importFile" accept="application/json,.json">' +
         '<button class="chip" type="button" id="resetBtn">Reset progress</button></div></div>' +
+        '<p class="note">Prefer one full page per question? <a href="/q/">Browse all ' + DECKS.reduce(function (n, d) { return n + d.chapters.length; }, 0) + ' questions</a>.</p>' +
         '<p class="note">Free and open source. Every card comes from the guide on <a href="' + esc(DATA.repo.replace(/\/blob\/.*$/, "")) + '">GitHub</a>. Found a mistake or want to add an answer? Open a pull request.</p>' +
       "</div>";
     var q = $("#q"), timer;
@@ -522,11 +527,13 @@
     r.readAsText(file);
   }
 
+  if (PAGE) enhance(main);
+
   // ---------- offline (sw.js saves the app and every card on the device) ----------
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       var first = !navigator.serviceWorker.controller;
-      navigator.serviceWorker.register("sw.js").then(function (reg) {
+      navigator.serviceWorker.register("/sw.js").then(function (reg) {
         var w = reg.installing;
         if (!first || !w) return;
         w.addEventListener("statechange", function () { if (w.state === "activated") toast("Saved on this device. Works offline now"); });
