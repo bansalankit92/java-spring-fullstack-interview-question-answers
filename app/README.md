@@ -93,9 +93,24 @@ Edit `decks.json`:
 | `nginx.conf` (plus `/Dockerfile` and `/.dockerignore` at the repo root) | Docker image for Dokploy or any Docker host |
 | `og-image.svg` → `og-image.png` | Link-preview image (1200×630). Edit the SVG, then re-export the PNG |
 
+## URLs
+
+Every screen has a real path, no `#`. The app moves between them without reloading (History API).
+
+| Path | Screen |
+|---|---|
+| `/` | Home |
+| `/q/<topic>/` | Topic, with reading progress |
+| `/q/<topic>/<question>/?card=2` | Card reader, on card 2 of that question |
+| `/plan/`, `/plan/<plan>/<day>/` | Study plan, one day's cards |
+| `/revise/`, `/revise/top/` | Crash revision, top 20 |
+| `/bookmarks/` | Bookmarked cards |
+
+Old links (`/#/c/…`, `/#/d/…`, `/#/plan` …) still work: the app turns them into the new path. The server sends `index.html` for `/plan/`, `/revise/` and `/bookmarks/` (nginx `try_files`, Vercel `rewrites`). Slugs for topics and questions come from `pages.mjs` (`addSlugs`) and are in `data.json`, so the app and the SEO pages use the same URLs.
+
 ## SEO
 
-The app uses hash links (`/#/c/…`). Google ignores everything after `#`, so to Google the app is one page. To fix that, the build also writes a real page for every question:
+Google ignores everything after `#`, and an app screen has no content until JavaScript runs. So the build also writes a real page for every question:
 
 | URL | What it is |
 |---|---|
@@ -104,7 +119,7 @@ The app uses hash links (`/#/c/…`). Google ignores everything after `#`, so to
 | `/q/<topic>/<question>/` | The full answer (every card of that chapter), already in the HTML |
 
 - Each page has its own title, meta description (the "In one line" answer), canonical URL, Open Graph tags and JSON-LD: `TechArticle` + `BreadcrumbList` (topic pages and `/q/`: `CollectionPage`). We do not use `FAQPage` (Google shows FAQ results only for government and health sites) or `QAPage` (meant for forums where users post answers).
-- The pages reuse the app's `index.html` shell and run `app.js` in page mode (`<body data-page>`): highlighting, diagrams, code buttons, theme. "Swipe through it as cards" opens the same card in the app.
+- The pages reuse the app's `index.html` shell and run `app.js` in page mode (`<body data-page="question|topic|index">`). A question page and `/q/` keep their HTML as their screen; the app adds highlighting, diagrams, code buttons and theme, and opens the card reader on top (`?card=1`). A topic page is replaced by the app's topic screen, which shows reading progress.
 - `sitemap.xml` lists every page. `lastmod` and `dateModified` come from the last git commit of the source file, only when the build has full git history (not in Docker or a shallow CI clone, where the dates would be wrong).
 - The home page (`index.html`) still has the site-wide JSON-LD (WebSite, WebApplication, LearningResource, SoftwareSourceCode, Person), the crawlable topic list, and `robots.txt` and `llms.txt`.
-- Offline: a question page is saved once it is visited. A page never opened falls back to the app, which has every card.
+- Offline: a question page is saved once it is visited. Any page never opened gets the app itself at that address, which opens the matching screen (a question opens in the card reader).

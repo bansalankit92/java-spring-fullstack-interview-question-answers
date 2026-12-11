@@ -4,6 +4,10 @@
   "installCommand": "echo no-install-needed",
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/:screen(plan|revise|bookmarks)", "destination": "/index.html" },
+    { "source": "/:screen(plan|revise|bookmarks)/:rest*", "destination": "/index.html" }
+  ],
   "headers": [
     { "source": "/content/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
   ]

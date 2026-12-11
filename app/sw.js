@@ -51,8 +51,8 @@ self.addEventListener("fetch", (e) => {
 });
 
 // Page and cards: try the network first so a new deploy shows up at once.
-// Offline (or no answer within WAIT_MS), use the saved copy. A question page (/q/…) is saved once it is
-// visited; one that was never opened sends the reader to the app instead, which has every card offline.
+// Offline (or no answer within WAIT_MS), use the saved copy. A page never saved (a question page not yet
+// visited, /plan/ …) gets the app itself, which has every card offline and opens the right screen for the URL.
 function networkFirst(e, key, isPage) {
   let saving = Promise.resolve();
   const net = fetch(e.request).then((res) => {
@@ -67,8 +67,7 @@ function networkFirst(e, key, isPage) {
     const saved = await c.match(key, { ignoreSearch: true });
     if (!saved) {
       return net.catch(async () => {
-        if (isPage && key !== SHELL && (await c.match(SHELL))) return Response.redirect(SHELL, 302);
-        return Response.error();
+        return (isPage && (await c.match(SHELL))) || Response.error();
       });
     }
     // A server error (502, 404 from a proxy) also falls back to the saved copy.

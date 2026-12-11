@@ -2,7 +2,8 @@
 //   /q/                          all questions
 //   /q/<topic>/                  one topic (deck) and its questions
 //   /q/<topic>/<question>/       the full answer: every card of that chapter, rendered at build time
-// The app itself still lives at / with hash routes (#/c/…). These pages reuse its shell (index.html) and run
+// The app reads the same slugs from data.json, so its own URLs match: /q/<topic>/ is the topic screen and
+// /q/<topic>/<question>/?card=2 opens the card reader. These pages reuse the app's shell (index.html) and run
 // app.js in "page mode" (body[data-page]): code highlighting, copy buttons, diagrams, theme and offline still work.
 import fs from "node:fs";
 import path from "node:path";
@@ -39,6 +40,30 @@ function gitDates(root) {
   } catch { return new Map(); }
 }
 
+// Old app links in card text (#/plan, #/revise/top …) -> the app's real paths.
+export function appPath(hash) {
+  const p = hash.replace(/^#\/?/, "").split("/");
+  if (p[0] === "day" && p[2]) return `/plan/${p[1]}/${p[2]}/`;
+  if (p[0] === "plan") return "/plan/";
+  if (p[0] === "revise") return p[1] === "top" ? "/revise/top/" : "/revise/";
+  if (p[0] === "bm") return "/bookmarks/";
+  return "/";
+}
+
+// URL slugs: decks[i].slug and chapters[j].s. build.mjs calls this before writing data.json, so the app uses the same URLs.
+export function addSlugs(decks) {
+  for (const d of decks) {
+    d.slug = slugify(d.title);
+    const seen = new Set();
+    d.chapters.forEach((ch, k) => {
+      let s = slugify(ch.t) || `part-${k + 1}`, n = 2;
+      while (seen.has(s)) s = `${slugify(ch.t) || `part-${k + 1}`}-${n++}`;
+      seen.add(s);
+      ch.s = s;
+    });
+  }
+}
+
 export function buildPages({ ROOT, DIST, SITE, html, decks, cards, allCards, cfg, plain }) {
   const marked = new Marked({ gfm: true });
   marked.use({
@@ -56,17 +81,8 @@ export function buildPages({ ROOT, DIST, SITE, html, decks, cards, allCards, cfg
   const relOf = new Map(allCards.map((c) => [c.id, c.rel]));
 
   // ---------- URLs ----------
-  const deckSlug = new Map(decks.map((d) => [d.id, slugify(d.title)]));
-  const pages = []; // one per chapter
-  for (const d of decks) {
-    const seen = new Set();
-    d.chapters.forEach((ch, k) => {
-      let s = slugify(ch.t) || `part-${k + 1}`, n = 2;
-      while (seen.has(s)) s = `${slugify(ch.t)}-${n++}`;
-      seen.add(s);
-      pages.push({ deck: d, ch, path: `q/${deckSlug.get(d.id)}/${s}/` });
-    });
-  }
+  const deckSlug = new Map(decks.map((d) => [d.id, d.slug]));
+  const pages = decks.flatMap((d) => d.chapters.map((ch) => ({ deck: d, ch, path: `q/${d.slug}/${ch.s}/` }))); // one per chapter
   const pageOfCard = new Map(); // card id -> { page, anchor }
   for (const p of pages) {
     const used = new Set();
@@ -87,23 +103,17 @@ export function buildPages({ ROOT, DIST, SITE, html, decks, cards, allCards, cfg
       .replace(/href="#\/c\/([^"]+)"/g, (all, raw) => {
         let id; try { id = decodeURIComponent(raw); } catch { id = raw; }
         const t = pageOfCard.get(id);
-        return t ? `href="/${t.page.path}${t.anchor ? "#" + t.anchor : ""}"` : `href="/#/c/${raw}"`;
+        return `href="${t ? `/${t.page.path}${t.anchor ? "#" + t.anchor : ""}` : "/"}"`;
       })
-      .replace(/href="#\/d\/([^"/]+)"/g, (all, id) => (deckSlug.has(id) ? `href="/q/${deckSlug.get(id)}/"` : `href="/#/d/${id}"`))
-      .replace(/href="#\//g, 'href="/#/')
-      .replace(/src="content\//g, 'src="/content/');
+      .replace(/href="#\/d\/([^"/]+)"/g, (all, id) => `href="${deckSlug.has(id) ? `/q/${deckSlug.get(id)}/` : "/"}"`)
+      .replace(/href="(#\/[^"]*)"/g, (all, h) => `href="${appPath(h)}"`);
   }
 
-  // ---------- page shell from the app's index.html ----------
-  const shell = html
-    .replace('href="styles.css', 'href="/styles.css').replace('src="app.js', 'src="/app.js')
-    .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"').replace('href="icon.svg"', 'href="/icon.svg"')
-    .replace(/href="#\//g, 'href="/#/')
-    .replace("<body>", "<body data-page>");
-  function render({ url, title, description, type, ld, body }) {
+  // ---------- page shell from the app's index.html (its links are already absolute paths) ----------
+  function render({ url, title, description, type, ld, body, kind }) {
     const abs = SITE + url;
     const set = (h, re, val) => { if (!re.test(h)) throw new Error(`pages.mjs: index.html no longer has ${re}`); return h.replace(re, () => val); };
-    let h = shell;
+    let h = set(html, /<body>/, `<body data-page="${kind}">`);
     h = set(h, /<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
     h = set(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`);
     h = set(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${abs}">`);
@@ -160,7 +170,7 @@ export function buildPages({ ROOT, DIST, SITE, html, decks, cards, allCards, cfg
           <h1>${esc(ch.t)}</h1>
           <p class="q-meta">${ch.ids.length} ${ch.ids.length > 1 ? "cards" : "card"}${modified ? ` · Updated <time datetime="${modified}">${modified}</time>` : ""}</p>
         </header>
-        <a class="tile primary" href="/#/c/${encodeURIComponent(ch.ids[0])}"><span class="k">Study mode</span><span class="v">Swipe through it as cards</span><span class="s">Mark cards read, bookmark them, revise with flashcards</span></a>
+        <a class="tile primary" href="/${p.path}?card=1"><span class="k">Study mode</span><span class="v">Swipe through it as cards</span><span class="s">Mark cards read, bookmark them, revise with flashcards</span></a>
         <div class="card-in q-body">
 ${sections}
         </div>
@@ -168,7 +178,7 @@ ${sections}
         <p class="note">Free and open source. Found a mistake? ${sources.map((r) => `<a href="${esc(cfg.repoUrl)}/${esc(r)}">Edit ${esc(path.basename(r))} on GitHub</a>`).join(", ")}.</p>
       </article>`;
     render({
-      url: p.path, title, description: desc, type: "article", body,
+      url: p.path, title, description: desc, type: "article", body, kind: "question",
       ld: [
         {
           "@type": "TechArticle", "@id": `${SITE}${p.path}#article`,
@@ -198,13 +208,13 @@ ${sections}
           <h1>${esc(d.title)} interview questions</h1>
           <p class="q-meta">${esc(d.blurb)}</p>
         </header>
-        <a class="tile primary" href="/#/d/${d.id}"><span class="k">Study mode</span><span class="v">Swipe all ${d.count} cards</span><span class="s">Track progress, bookmark, revise with flashcards</span></a>
+        <a class="tile primary" href="/${list[0].path}?card=1"><span class="k">Study mode</span><span class="v">Swipe all ${d.count} cards</span><span class="s">Track progress, bookmark, revise with flashcards</span></a>
         <div class="decks">
 ${list.map((p) => `          <a class="deck" href="/${p.path}"><b>${esc(p.ch.t)}</b><span class="count">${p.ch.ids.length}</span><span class="meta">${esc(clip(summary(p.ch.ids), 120))}</span></a>`).join("\n")}
         </div>
       </article>`;
     render({
-      url, title: `${d.title} interview questions and answers | ${BRAND}`, description: desc, type: "website", body,
+      url, title: `${d.title} interview questions and answers | ${BRAND}`, description: desc, type: "website", body, kind: "topic",
       ld: [
         {
           "@type": "CollectionPage", "@id": `${SITE}${url}#page`, name: `${d.title} interview questions`, description: desc,
@@ -232,7 +242,7 @@ ${decks.filter((d) => (d.group || "Topics") === g).map((d) => `          <div cl
         </section>`).join("\n")}
       </article>`;
     render({
-      url, title: `All interview questions and answers | ${BRAND}`, description: desc, type: "website", body,
+      url, title: `All interview questions and answers | ${BRAND}`, description: desc, type: "website", body, kind: "index",
       ld: [
         { "@type": "CollectionPage", "@id": `${SITE}${url}#page`, name: "All interview questions", description: desc, url: SITE + url, inLanguage: "en", isPartOf: website },
         breadcrumbLd([["Home", ""], ["All questions", url]]),

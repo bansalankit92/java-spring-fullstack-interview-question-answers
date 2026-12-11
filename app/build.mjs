@@ -7,7 +7,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildPages } from "./pages.mjs";
+import { buildPages, addSlugs } from "./pages.mjs";
 
 const APP = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(APP, "..");
@@ -184,7 +184,7 @@ function rewrite(fromRel, md) {
     if (bang) {
       if (/^[a-z]+:/i.test(url)) return all;
       const t = path.posix.normalize(path.posix.join(path.posix.dirname(fromRel), url));
-      return t.startsWith("docs/images/") ? `![${text}](content/images/${path.posix.basename(t)}${title})` : all;
+      return t.startsWith("docs/images/") ? `![${text}](/content/images/${path.posix.basename(t)}${title})` : all;
     }
     return `[${text}](${resolveLink(fromRel, url).href}${title})`;
   });
@@ -291,6 +291,7 @@ if (fs.existsSync(imgDir)) for (const f of fs.readdirSync(imgDir)) fs.copyFileSy
 
 const cardsOut = {};
 for (const c of allCards) cardsOut[c.id] = { d: c.deck, c: c.chapter, t: c.title, md: rewrite(c.rel, c.md), src: `${c.rel}${c.srcKey === "overview" ? "" : "#" + c.srcKey.replace(/-p\d+$/, "")}` };
+addSlugs(decksOut); // URL slugs, shared by the app and the SEO pages
 const data = { v: Date.now(), repo: cfg.repoUrl, decks: decksOut, cards: cardsOut, crash, plans, top20 };
 fs.writeFileSync(path.join(DIST, "content", "data.json"), JSON.stringify(data));
 
@@ -302,17 +303,17 @@ const staticHome = `<section class="static-home">
         <h1>Interview prep, one card at a time</h1>
         <p>${allCards.length} cards in simple English: system design, microservices, Java, Spring Boot, Kafka, frontend and AI. Each answer has a real-life story, a diagram where it helps and a line you can say in the interview.</p>
 ${[...new Set(decksOut.map((d) => d.group || "Topics"))].map((g) => `        <section class="group"><h2 class="group-title">${esc(g)}</h2><div class="decks">
-${decksOut.filter((d) => (d.group || "Topics") === g).map((d) => `          <a class="deck" href="#/d/${d.id}"><b>${esc(d.title)}</b><span class="count">${d.count}</span><span class="meta">${esc(d.blurb)}</span></a>`).join("\n")}
+${decksOut.filter((d) => (d.group || "Topics") === g).map((d) => `          <a class="deck" href="/q/${d.slug}/"><b>${esc(d.title)}</b><span class="count">${d.count}</span><span class="meta">${esc(d.blurb)}</span></a>`).join("\n")}
         </div></section>`).join("\n")}
-        <p><a href="q/">Browse all ${decksOut.reduce((n, d) => n + d.chapters.length, 0)} questions as pages</a></p>
+        <p><a href="/q/">Browse all ${decksOut.reduce((n, d) => n + d.chapters.length, 0)} questions as pages</a></p>
         <p class="note" id="loading">Loading cards…</p>
         <noscript><p class="note">This app needs JavaScript. You can read every answer on <a href="${esc(repoHome)}">GitHub</a>.</p></noscript>
       </section>`;
 // Cache-busting: a new deploy always loads the matching CSS and JS, never an old cached copy.
 const hashOf = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(APP, f))).digest("hex").slice(0, 10);
 const html = fs.readFileSync(path.join(APP, "index.html"), "utf8")
-  .replace('href="styles.css"', `href="styles.css?v=${hashOf("styles.css")}"`)
-  .replace('src="app.js"', `src="app.js?v=${hashOf("app.js")}"`)
+  .replace('href="/styles.css"', `href="/styles.css?v=${hashOf("styles.css")}"`)
+  .replace('src="/app.js"', `src="/app.js?v=${hashOf("app.js")}"`)
   .replace("<!--BUILD:STATIC-HOME-->", () => staticHome) // function form: "$" in content is never a pattern
   .replaceAll("__SITE__", SITE)
   .replaceAll("__BUILD_DATE__", today)
