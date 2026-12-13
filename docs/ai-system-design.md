@@ -205,6 +205,12 @@ sequenceDiagram
 
 **In one line:** For LLM systems the limit is usually tokens per minute and money, not requests per second.
 
+**Story:** A dosa stall with one gas stove.
+- One person at the counter can take 100 orders an hour without trouble.
+- But the stove makes 30 dosas an hour. So 30 is the real number.
+- A faster person at the counter changes nothing.
+- In an LLM system, your web server is the counter. Tokens per minute are the stove.
+
 **Rough numbers to remember** (they change, so say "roughly"):
 
 | Thing | Rough value |
@@ -231,6 +237,12 @@ sequenceDiagram
 ## Design 1: support assistant that can refund
 
 **In one line:** An assistant that answers customers, looks up orders and gives small refunds alone, while code and people control the money.
+
+**Story:** It is 11 at night. Asha opens her StepUp parcel. The shoes are too small.
+- Today she writes an email, and someone answers after 14 hours.
+- A bot could answer her in 2 seconds. It can read her order and fill the refund form.
+- But the same bot also talks to a man who wants money back for shoes from last year. He is friendly, and he says he is the manager.
+- So the bot can **talk** and **fill the form**. The key to the cash box stays with the code and the team lead.
 
 ### Support: how the interviewer asks it
 
@@ -393,6 +405,12 @@ sequenceDiagram
 
 **In one line:** Read 200,000 invoices a day into clean fields with a fixed workflow, and send only the doubtful ones to people.
 
+**Story:** Meena types bills in an accounts office.
+- One tired evening she types ₹1,25,000 instead of ₹12,500. The bank pays it. Getting the money back takes three weeks.
+- A machine types faster than Meena. It also makes this mistake, and it never feels unsure.
+- But look at the bill: the lines add up to ₹12,500. A simple sum catches the extra zero before the bank does.
+- So the real job is not "read faster". It is "find the wrong one before we pay".
+
 **How it is asked:** "We get invoices as PDF and photos. People type them by hand. Automate it."
 
 **What they are testing:** that you do **not** build an agent. The steps are known. The hard parts are checks and human review.
@@ -457,6 +475,12 @@ flowchart LR
 
 **In one line:** A manager asks "Which city had the most returns last month?", the system writes a safe SQL query, runs it read-only and shows the answer **with** the query.
 
+**Story:** Two managers walk into a meeting.
+- One says: "Delhi had the most returns." The other says: "No, Mumbai."
+- Both are right. One counted parcels that came back. The other counted refunds that were paid.
+- They argue for an hour, and nobody talks about the shoes.
+- A tool that writes SQL without asking "which returns?" gives you the same fight, only faster.
+
 **How it is asked:** "Design text-to-SQL for business users." "Let managers talk to the warehouse."
 
 **The trap:** people think the hard part is writing SQL. The hard parts are **meaning** and **safety**. "Returns" can mean 4 different columns. "Last month" can mean calendar month or 30 days.
@@ -507,6 +531,12 @@ flowchart LR
 
 **In one line:** When a pull request opens, read the change and the code around it, find real bugs, check each finding, and post only a few good comments.
 
+**Story:** A smoke alarm that rings every time you make toast.
+- In the first week, everybody runs to the kitchen.
+- In the second week, somebody takes the battery out.
+- In the third week, there is a real fire, and the alarm is silent.
+- A review bot with too many comments ends the same way.
+
 **How it is asked:** "Design an AI code review bot for 1,000 developers."
 
 **What they are testing:** noise control. A bot with 20 comments and 2 real bugs is switched off within a week.
@@ -550,6 +580,12 @@ flowchart LR
 ## Design 5: research assistant with many agents
 
 **In one line:** The user asks a wide question, a lead agent splits it, helpers read many sources at the same time, and a final step checks every claim against its source.
+
+**Story:** A family looks for a school, and there are 12 schools in the city.
+- Mother makes the list of questions: fees, distance, class size. Four relatives visit three schools each, on the same day.
+- Everyone brings a notebook: what they heard, who said it, and the exact words.
+- An uncle says: "School 7 has a pool." Who told you? "I think I heard it somewhere." Mother crosses the line out.
+- Mother is the lead agent, the relatives are the helpers, and crossing out that line is the claim check.
 
 **How it is asked:** "Design a deep research feature." "Compare 12 suppliers and write a report."
 

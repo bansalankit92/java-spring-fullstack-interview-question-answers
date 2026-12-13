@@ -86,6 +86,7 @@ Edit `decks.json`:
 | `build.mjs` | Markdown → cards → `dist/content/data.json` |
 | `decks.json` | Which files become which topics |
 | `sw.js` | Offline support (service worker). `build.mjs` fills in the version and the file list |
+| `dates.json` | First and last change date of every source file, written by a local build and read by Docker builds |
 | `pages.mjs` | One HTML page per question, per topic, and `/q/` (all questions), for search engines |
 | `vendor/marked.esm.js` | marked 12.0.2 (MIT), used by the build to turn markdown into HTML. Same version the app loads from the CDN |
 | `serve.mjs` | Tiny local server for `dist/` |
@@ -120,6 +121,6 @@ Google ignores everything after `#`, and an app screen has no content until Java
 
 - Each page has its own title, meta description (the "In one line" answer), canonical URL, Open Graph tags and JSON-LD: `TechArticle` + `BreadcrumbList` (topic pages and `/q/`: `CollectionPage`). We do not use `FAQPage` (Google shows FAQ results only for government and health sites) or `QAPage` (meant for forums where users post answers).
 - The pages reuse the app's `index.html` shell and run `app.js` in page mode (`<body data-page="question|topic|index">`). A question page and `/q/` keep their HTML as their screen; the app adds highlighting, diagrams, code buttons and theme, and opens the card reader on top (`?card=1`). A topic page is replaced by the app's topic screen, which shows reading progress.
-- `sitemap.xml` lists every page. `lastmod` and `dateModified` come from the last git commit of the source file, only when the build has full git history (not in Docker or a shallow CI clone, where the dates would be wrong).
+- `sitemap.xml` lists every page. `lastmod`, `datePublished` and `dateModified` come from the git history of the source file. Docker and shallow CI clones have no history, so a local build saves the dates in `dates.json` and those builds read it: run `npm run build` before you commit changes to `docs/`, and commit `dates.json` too.
 - The home page (`index.html`) still has the site-wide JSON-LD (WebSite, WebApplication, LearningResource, SoftwareSourceCode, Person), the crawlable topic list, and `robots.txt` and `llms.txt`.
 - Offline: a question page is saved once it is visited. Any page never opened gets the app itself at that address, which opens the matching screen (a question opens in the card reader).

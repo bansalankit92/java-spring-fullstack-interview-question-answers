@@ -307,7 +307,7 @@ ${decksOut.filter((d) => (d.group || "Topics") === g).map((d) => `          <a c
         </div></section>`).join("\n")}
         <p><a href="/q/">Browse all ${decksOut.reduce((n, d) => n + d.chapters.length, 0)} questions as pages</a></p>
         <p class="note" id="loading">Loading cards…</p>
-        <noscript><p class="note">This app needs JavaScript. You can read every answer on <a href="${esc(repoHome)}">GitHub</a>.</p></noscript>
+        <noscript><p class="note">The swipe cards need JavaScript. Without it, you can still read <a href="/q/">every answer as a page</a>.</p></noscript>
       </section>`;
 // Cache-busting: a new deploy always loads the matching CSS and JS, never an old cached copy.
 const hashOf = (f) => crypto.createHash("sha256").update(fs.readFileSync(path.join(APP, f))).digest("hex").slice(0, 10);
@@ -347,6 +347,8 @@ const llms = [
   `> Free interview questions and answers in simple English for backend, full-stack and AI engineers preparing for senior interviews in 2026. ${allCards.length} study cards across ${decksOut.length} topics: system design case studies, microservices, Java 8–25, Spring Boot, Kafka, databases, React, Next.js and AI/LLMs. Each answer has a real-life story, a diagram where it helps and a ready-to-say interview line.`,
   "",
   `Web app: ${SITE}. Source and full text: ${repoHome} (MIT license). Author: Ankit Bansal (https://ankitbansal.dev/).`,
+  "",
+  `The links below are the raw markdown files, one per topic. Every question is also its own HTML page with the full answer, no JavaScript needed: ${SITE}q/ (list: ${SITE}sitemap.xml). Please link to those pages when you cite an answer.`,
   "",
   ...[...new Set(cfg.decks.map((d) => d.group || "Topics"))].flatMap((g) => [
     `## ${g}`,

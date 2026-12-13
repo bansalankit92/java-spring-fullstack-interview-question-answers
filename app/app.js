@@ -98,20 +98,27 @@
       try { mermaid.run({ nodes: ms, suppressErrors: true }).catch(function () {}); } catch (e) { /* ignore */ }
     }
   }
-  // Diagrams fit the card (so swiping always moves cards). Tap one to see it full screen at its real size.
-  var zoom = $("#zoom"), zoomBody = $("#zoomBody");
-  function openZoom(svg) {
-    var natural = parseFloat(svg.style.maxWidth) || (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 0;
-    zoomBody.innerHTML = svg.outerHTML;
-    var big = zoomBody.querySelector("svg");
+  // Diagrams and pictures fit the card (so swiping always moves cards). Tap one to see it full screen at its real size.
+  var zoom = $("#zoom"), zoomBody = $("#zoomBody"), zoomUrl = "", zoomClosing = false;
+  function openZoom(pic) { // pic: a diagram's <svg>, or an <img>
+    var natural = parseFloat(pic.style.maxWidth) || pic.naturalWidth || (pic.viewBox && pic.viewBox.baseVal && pic.viewBox.baseVal.width) || 0;
+    zoomBody.innerHTML = pic.outerHTML;
+    var big = zoomBody.firstElementChild;
     big.removeAttribute("width"); big.style.maxWidth = "none";
     // 80% of natural size keeps text readable (~13px) while showing more; never smaller than the screen.
     var screenW = document.documentElement.clientWidth - 32;
     if (natural) big.style.width = Math.max(Math.round(natural * 0.8), screenW) + "px";
     zoom.hidden = false; $("#zoomClose").focus();
+    zoomBody.scrollTop = 0; zoomBody.scrollLeft = (zoomBody.scrollWidth - zoomBody.clientWidth) / 2; // start in the middle, where most diagrams begin
+    // The open diagram is its own step in the browser history, so the phone's Back button closes it and stays on the page.
+    zoomUrl = location.href;
+    history.pushState({ zoom: 1 }, "", zoomUrl);
   }
-  function closeZoom() { zoom.hidden = true; zoomBody.innerHTML = ""; }
+  function hideZoom() { zoom.hidden = true; zoomBody.innerHTML = ""; }
+  // Close button, Escape or a tap beside the diagram: hide it, then take its step out of the history.
+  function closeZoom() { if (zoom.hidden) return; hideZoom(); zoomClosing = true; history.back(); }
   $("#zoomClose").addEventListener("click", closeZoom);
+  zoomBody.addEventListener("click", function (e) { if (e.target === zoomBody) closeZoom(); }); // empty space around the diagram
   // Each code block gets "Wrap" and "Copy" buttons. Wrap is one setting for all code, remembered.
   function addCodeTools(pre) {
     if (!pre || pre.parentElement.classList.contains("code-wrap")) return;
@@ -124,6 +131,7 @@
   document.addEventListener("click", function (e) {
     var dia = e.target.closest("pre.mermaid");
     if (dia && dia.querySelector("svg") && !e.target.closest("#zoom")) { openZoom(dia.querySelector("svg")); return; }
+    if (e.target.matches(".md img") && !e.target.closest("a")) { openZoom(e.target); return; }
     var b = e.target.closest(".code-tools button"); if (!b) return;
     if (b.dataset.act === "wrap") {
       st.wrap = !st.wrap; save(); applyWrap();
@@ -220,7 +228,13 @@
     e.preventDefault();
     go(u.pathname + u.search);
   });
-  window.addEventListener("popstate", route);
+  window.addEventListener("popstate", function (e) {
+    var closed = zoomClosing || !zoom.hidden;
+    zoomClosing = false; hideZoom();
+    if (closed && location.href === zoomUrl) return; // Back closed the diagram: same page, nothing to redraw
+    if (e.state && e.state.zoom && location.href === zoomUrl) return; // Forward onto a closed diagram: stay on the page as it is
+    route();
+  });
   window.addEventListener("hashchange", route);
 
   function route() {
@@ -577,7 +591,7 @@
     if (f) {
       var flip = function () { V.flipped = !V.flipped; renderRevise(true); var n = $("#flash"); if (n) n.focus(); };
       // Taps on links, Wrap/Copy buttons or diagrams inside the card must not flip it.
-      var inner = function (t) { return t.closest("a, button, pre.mermaid"); };
+      var inner = function (t) { return t.closest("a, button, pre.mermaid, img"); };
       f.addEventListener("click", function (e) { if (!inner(e.target)) flip(); });
       f.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !inner(e.target)) { e.preventDefault(); flip(); } });
     }

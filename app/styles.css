@@ -2,7 +2,7 @@
    Look: index cards, whiteboard-marker blue, highlighter yellow for "Say this in the interview". */
 :root {
   --bg: #EDF1F7; --surface: #FFFFFF; --surface-2: #E2E8F2; --ink: #142033; --muted: #586780; --line: #D2DAE7;
-  --accent: #2350D8; --accent-ink: #FFFFFF; --accent-soft: #DCE5FB; --hl: #FFE766; --hl-ink: #142033;
+  --accent: #2350D8; --accent-ink: #FFFFFF; --accent-soft: #DCE5FB; --hl: #FFE766; --hl-ink: #142033; --edge: rgba(20, 32, 51, .18);
   --good: #1D7F55; --again: #B4430F;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
   --body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
@@ -14,13 +14,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0E1420; --surface: #161E2D; --surface-2: #1F293B; --ink: #E6ECF6; --muted: #95A3BA; --line: #2A3549;
-    --accent: #86A8FF; --accent-ink: #0E1420; --accent-soft: #1E2B4A; --hl: #4A4320; --hl-ink: #FFF1A8;
+    --accent: #86A8FF; --accent-ink: #0E1420; --accent-soft: #1E2B4A; --hl: #4A4320; --hl-ink: #FFF1A8; --edge: rgba(0, 0, 0, .6);
     --good: #4FD69C; --again: #F5964F; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0E1420; --surface: #161E2D; --surface-2: #1F293B; --ink: #E6ECF6; --muted: #95A3BA; --line: #2A3549;
-  --accent: #86A8FF; --accent-ink: #0E1420; --accent-soft: #1E2B4A; --hl: #4A4320; --hl-ink: #FFF1A8;
+  --accent: #86A8FF; --accent-ink: #0E1420; --accent-soft: #1E2B4A; --hl: #4A4320; --hl-ink: #FFF1A8; --edge: rgba(0, 0, 0, .6);
   --good: #4FD69C; --again: #F5964F; color-scheme: dark;
 }
 
@@ -200,19 +200,37 @@ select.chip { appearance: auto; }
 .zoom { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .zoom-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px var(--gutter-r) 10px var(--gutter-l); font-size: 13px; color: var(--muted); }
-.zoom-body { flex: 1; min-height: 0; overflow: auto; padding: 8px var(--gutter-r) 24px var(--gutter-l);
+.zoom-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px var(--gutter-r) 24px var(--gutter-l);
   display: grid; align-content: safe center; justify-content: safe center; }
-.zoom-body svg { display: block; max-width: none; height: auto; }
+.zoom-close { display: flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 14px 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 700 14px var(--body); }
+.zoom-close svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.md img { cursor: zoom-in; }
+.zoom-body svg, .zoom-body img { display: block; max-width: none; height: auto; }
 .code-wrap { position: relative; margin: 0 0 14px; }
 .code-wrap pre { margin: 0; padding-top: 36px; }
 .code-tools { position: absolute; top: 7px; right: 8px; display: flex; gap: 6px; }
 .code-tools button { font: 600 11.5px var(--body); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 3px 9px; }
 .code-tools button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 body.wrap-code .md pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.tw { overflow-x: auto; margin: 0 0 14px; }
+/* Wide tables scroll sideways inside .tw. The edge shadow shows there is more; it fades out at the end of the table. */
+.tw { overflow-x: auto; margin: 0 0 14px;
+  background:
+    linear-gradient(90deg, var(--surface) 30%, transparent) 0 0 / 28px 100% no-repeat local,
+    linear-gradient(270deg, var(--surface) 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+    linear-gradient(90deg, var(--edge), transparent) 0 0 / 12px 100% no-repeat scroll,
+    linear-gradient(270deg, var(--edge), transparent) 100% 0 / 12px 100% no-repeat scroll; }
 .md table { border-collapse: collapse; font-size: 13.5px; width: 100%; }
 .md th, .md td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.md blockquote .tw { background: none; }
+@media (max-width: 480px) { /* phones: tighter cells, so fewer tables need to scroll */
+  .md table { font-size: 13px; }
+  .md th, .md td { padding: 7px 5px; }
+  .md tr > :first-child { padding-left: 0; }
+  .md td code, .md th code { padding: 1px 3px; }
+}
 .md th { font-weight: 700; }
+/* Never cut a word in the middle to fit a narrow column (.md's "anywhere" does): the column keeps its longest word and the table scrolls. */
+.md th, .md td, .md td code, .md th code { overflow-wrap: break-word; }
 .say { background: var(--hl); color: var(--hl-ink); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
 .say-label { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .say .md p:last-child { margin: 0; }

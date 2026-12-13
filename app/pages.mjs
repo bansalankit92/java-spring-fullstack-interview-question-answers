@@ -7,11 +7,12 @@
 // app.js in "page mode" (body[data-page]): code highlighting, copy buttons, diagrams, theme and offline still work.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
 import { Marked } from "./vendor/marked.esm.js"; // marked 12.0.2, the same version the app loads from the CDN
 
 const BRAND = "Interview Prep 2026";
-const AUTHOR = { "@type": "Person", name: "Ankit Bansal", url: "https://ankitbansal.dev/" };
+const AUTHOR = { "@type": "Person", "@id": "https://ankitbansal.dev/#person", name: "Ankit Bansal", url: "https://ankitbansal.dev/" };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "");
@@ -23,21 +24,33 @@ function clip(text, max = 155) {
 }
 const ldScript = (graph) => `<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 1).replace(/</g, "\\u003c")}\n  </script>`;
 
-// Last commit date per source file. Only with full git history: a shallow clone (CI) or no .git (Docker)
-// would give every file the same date, so then dates are left out rather than made up.
+// First and last commit date per source file: Map(file -> [published, modified]).
+// Docker and shallow CI clones have no full git history, so a build on a developer's machine saves the dates
+// in app/dates.json (commit it) and those builds read it. A file with changes not committed yet gets today's date.
+const DATES = path.join(path.dirname(fileURLToPath(import.meta.url)), "dates.json");
 function gitDates(root) {
+  const saved = () => { try { return new Map(Object.entries(JSON.parse(fs.readFileSync(DATES, "utf8")))); } catch { return new Map(); } };
+  const git = (args) => execSync(`git ${args}`, { cwd: root, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 }).toString();
   try {
-    const shallow = execSync("git rev-parse --is-shallow-repository", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-    if (shallow !== "false") return new Map();
-    const out = execSync("git log --format=%x00%cs --name-only -- README.md docs", { cwd: root, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 }).toString();
+    if (git("rev-parse --is-shallow-repository").trim() !== "false") return saved();
     const dates = new Map();
     let date = null;
-    for (const line of out.split("\n")) {
+    for (const line of git("log --format=%x00%cs --name-only -- README.md docs").split("\n")) { // newest commit first
+      const f = line.trim();
       if (line.startsWith("\0")) date = line.slice(1).trim();
-      else if (line.trim() && date && !dates.has(line.trim())) dates.set(line.trim(), date);
+      else if (f && date) dates.set(f, [date, dates.has(f) ? dates.get(f)[1] : date]);
     }
-    return dates;
-  } catch { return new Map(); }
+    const today = new Date().toISOString().slice(0, 10);
+    for (const line of git("status --porcelain -uall -- README.md docs").split("\n")) {
+      const f = line.slice(3).trim();
+      if (f) dates.set(f, [dates.has(f) ? dates.get(f)[0] : today, today]);
+    }
+    const out = [...dates].filter(([f]) => f.endsWith(".md") && fs.existsSync(path.join(root, f))).sort(([x], [y]) => (x < y ? -1 : 1));
+    if (!out.length) return saved();
+    const text = `{\n${out.map(([f, d]) => `  ${JSON.stringify(f)}: ${JSON.stringify(d)}`).join(",\n")}\n}\n`;
+    if (!fs.existsSync(DATES) || fs.readFileSync(DATES, "utf8") !== text) fs.writeFileSync(DATES, text);
+    return new Map(out);
+  } catch { return saved(); }
 }
 
 // Old app links in card text (#/plan, #/revise/top …) -> the app's real paths.
@@ -136,16 +149,33 @@ export function buildPages({ ROOT, DIST, SITE, html, decks, cards, allCards, cfg
     itemListElement: items.map(([name, url], k) => ({ "@type": "ListItem", position: k + 1, name, item: SITE + url })),
   });
   const website = { "@type": "WebSite", "@id": `${SITE}#website`, url: SITE, name: BRAND };
-  const latest = (rels) => [...rels].map((r) => dates.get(r)).filter(Boolean).sort().pop();
+  const latest = (rels) => [...rels].map((r) => dates.get(r)?.[1]).filter(Boolean).sort().pop();
+  const earliest = (rels) => [...rels].map((r) => dates.get(r)?.[0]).filter(Boolean).sort()[0];
 
   // A question's summary: its "In one line" answer if it has one, otherwise its opening text.
+  // Table rulers and checkboxes are left out, and `Map<K, V>` in code keeps its type names.
+  const prose = (md) => plain(md.replace(/^\s*\|?\s*:?-{3,}.*$/gm, " ").replace(/^(\s*[-*] )\[[ x]\] /gm, "$1")
+    .replace(/`([^`\n]+)`/g, (all, c) => c.replace(/</g, "\u0001").replace(/>/g, "\u0002")))
+    .replace(/\u0001/g, "<").replace(/\u0002/g, ">").replace(/(^|\s)- /g, "$1");
   function summary(ids) {
     for (const id of ids) {
       const m = /\*\*In one line:\*\*\s*([\s\S]*?)(?:\n\s*\n|$)/.exec(cards[id].md);
-      if (m) return plain(m[1]);
+      if (m) return prose(m[1]);
     }
-    for (const id of ids) { const t = plain(cards[id].md); if (t.length > 40) return t; }
+    for (const id of ids) { const t = prose(cards[id].md); if (t.length > 40) return t; }
     return "";
+  }
+  // Google shows about 60 characters of a title. Use the fullest form that fits; every title stays unique.
+  const usedTitles = new Set();
+  function pageTitle(ch, deck) {
+    const q = /^(common )?interview questions$/i.test(ch.t);
+    const forms = q || ch.t === deck.title
+      ? [`${deck.title} interview questions | ${BRAND}`, `${deck.title} interview questions with answers`]
+      : [`${ch.t} · ${deck.title} | ${BRAND}`, `${ch.t} | ${BRAND}`, `${ch.t} · ${deck.title}`, ch.t];
+    const free = forms.filter((t) => !usedTitles.has(t));
+    const t = free.find((x) => x.length <= 65) || free.sort((a, b) => a.length - b.length)[0] || `${ch.t} · ${deck.title} | ${BRAND}`;
+    usedTitles.add(t);
+    return t;
   }
 
   // ---------- question pages ----------
@@ -154,7 +184,7 @@ export function buildPages({ ROOT, DIST, SITE, html, decks, cards, allCards, cfg
     const { deck, ch } = p, list = byDeck.get(deck.id), k = list.indexOf(p);
     const prev = list[k - 1], next = list[k + 1];
     const desc = clip(summary(ch.ids) || `${ch.t}: ${deck.title} interview question, answered in simple English.`);
-    const title = ch.t === deck.title ? `${ch.t} interview questions | ${BRAND}` : `${ch.t} · ${deck.title} | ${BRAND}`;
+    const title = pageTitle(ch, deck);
     const modified = latest(ch.ids.map((id) => relOf.get(id)));
     const sources = [...new Set(ch.ids.map((id) => relOf.get(id)))];
     const trail = [["Home", ""], ["All questions", "q/"], [deck.title, `q/${deckSlug.get(deck.id)}/`], [ch.t, p.path]];
@@ -187,7 +217,7 @@ ${sections}
           articleSection: deck.title, inLanguage: "en", isAccessibleForFree: true,
           image: `${SITE}og-image.png`,
           author: AUTHOR, publisher: AUTHOR,
-          ...(modified ? { dateModified: modified } : {}),
+          ...(modified ? { datePublished: earliest(ch.ids.map((id) => relOf.get(id))), dateModified: modified } : {}),
           isPartOf: website,
           license: "https://opensource.org/licenses/MIT",
         },
@@ -214,7 +244,7 @@ ${list.map((p) => `          <a class="deck" href="/${p.path}"><b>${esc(p.ch.t)}
         </div>
       </article>`;
     render({
-      url, title: `${d.title} interview questions and answers | ${BRAND}`, description: desc, type: "website", body, kind: "topic",
+      url, title: [`${d.title} interview questions and answers | ${BRAND}`, `${d.title} interview questions and answers`].find((t, k) => k || t.length <= 65), description: desc, type: "website", body, kind: "topic",
       ld: [
         {
           "@type": "CollectionPage", "@id": `${SITE}${url}#page`, name: `${d.title} interview questions`, description: desc,
