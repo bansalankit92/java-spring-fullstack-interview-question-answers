@@ -263,7 +263,7 @@ For: building strong depth while applying for jobs. About **3–4 hours a day**.
 |---|---|---|
 | 50 | Multi-tenant SaaS, multi-region | Case studies |
 | 51 | Leaderboard, top-K trending, ad click counting | Case studies |
-| 52 | [AI and LLMs](#ai-and-llms): LLM basics and RAG | Build a small RAG demo |
+| 52 | [AI and LLMs](#ai-and-llms): [basics](docs/ai-llm-basics.md), [RAG](docs/ai-rag.md), [agents](docs/ai-agents-workflows.md), [AI system design](docs/ai-system-design.md) | Build a small RAG demo |
 | 53 | [Behavioral questions](#behavioral-questions), [staff-level stories](docs/senior-engineering.md) | Write your 8 STAR stories (keep them private if you want) |
 | 54 | Weak areas from your mock notes | Fix gaps |
 | 55 | **Full mock loop:** coding + system design + behavioral | Fix gaps |
@@ -1753,12 +1753,15 @@ https://doc.akka.io/docs/akka/current/general/index.html
 
 ## AI and LLMs
 
-Senior backend interviews now often ask how you would build with LLMs. Start with the basics, then RAG.
+Senior backend interviews now often ask how you would build with LLMs. Start with the basics, then RAG. Then learn to build workflows and agents, run them in production, and design the whole system.
 
 | Topic | What's inside |
 |---|---|
 | [AI and LLM basics](docs/ai-llm-basics.md) | How LLMs work, prompting, structured output, tool calling, agents, MCP, guardrails, evals, cost and latency, an LLM gateway design, Spring AI |
 | [RAG](docs/ai-rag.md) | Chunking, embeddings, vector databases, hybrid search, reranking, citations, evaluation, "design a chatbot over company docs" |
+| ⭐ [Workflows, tool calling and agents](docs/ai-agents-workflows.md) | The stages from plain code to many agents, how to pick one, tool calling in depth, planner-executor, a bounded agent loop, human approval, durable workflows, frameworks, Spring AI 2.1, tested Python code |
+| ⭐ [LLM apps in production](docs/ai-production.md) | Context management, guardrails that hold, evals (pass^k, release gates, judge checks), observability and an incident walkthrough, cost control and budgets, a go-live checklist |
+| ⭐ [AI system design](docs/ai-system-design.md) | Six failures and the box that fixes each, the reference architecture, a 45-minute method, 5 designs: support assistant with refunds, invoice reading, ask-your-data, AI code reviewer, research assistant |
 | [Inference, fine-tuning and local models](docs/ai-inference-training.md) | Prompt vs RAG vs fine-tune, GPU memory math, quantization, Ollama / llama.cpp / vLLM, LoRA on your own docs, running it locally |
 | [AI projects end to end](docs/ai-projects.md) | OCR (English + Hindi), an astrology chart explainer, a granth assistant that answers only from one scripture |
 | [Coding with AI assistants](docs/ai-coding-assistants.md) | The workflow that works, giving context, reviewing AI code, security, how to talk about AI in interviews |

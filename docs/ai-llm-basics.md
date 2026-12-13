@@ -7,6 +7,7 @@ Then it shows how to build real features with them: prompts, JSON output, tools,
 Code is Java 21 + Spring Boot 4 + Spring AI 2.0 for apps, and Python where it is shorter.
 
 Spring AI basics (ChatClient, RAG, memory) are in [Spring AI](spring-ecosystem.md#spring-ai). This page goes deeper.
+Go deeper after this page: [workflows, tool calling and agents](ai-agents-workflows.md), [LLM apps in production](ai-production.md), [AI system design](ai-system-design.md).
 Related pages: [RAG](ai-rag.md), [inference and training](ai-inference-training.md), [AI coding assistants](ai-coding-assistants.md), [AI projects](ai-projects.md).
 
 **Contents**
@@ -554,6 +555,8 @@ def extract(email: str, call_llm, max_tries: int = 3) -> InvoiceData:
 
 **In one line:** The model cannot run code, but it can ask your app to run a function. Your app runs it and sends the result back.
 
+The full version, with message formats, parallel calls and testing, is in [tool calling in depth](ai-agents-workflows.md#tool-calling-in-depth).
+
 **Story:** A manager on the phone with an assistant.
 - The manager (LLM) says: "Check the order status for ORD-123."
 - The assistant (your app) looks it up in the system and reads back: "Shipped yesterday."
@@ -641,6 +644,8 @@ In Spring AI 2.0, `ChatClient` runs the loop for you through `ToolCallingAdvisor
 ## Agents
 
 **In one line:** An agent is an LLM that decides its own next steps in a loop, using tools and memory, until the goal is done.
+
+How to build one step by step, with limits and approvals, is in [building AI workflows and agents](ai-agents-workflows.md).
 
 **Story:** A cab driver vs a train.
 - A **train** (workflow) follows fixed tracks. Same route every time. Very predictable.
@@ -797,6 +802,8 @@ flowchart LR
 
 **In one line:** The model forgets everything between calls. "Memory" is text that your app stores and sends again.
 
+Token budgets, clearing and summarizing are in [context management](ai-production.md#context-management).
+
 **Story:** A doctor with a patient file.
 - The doctor does not remember you between visits.
 - The receptionist hands over your file: recent visits in full, older history as a short summary, allergies as key facts.
@@ -837,7 +844,7 @@ flowchart LR
     S --> DB
 ```
 
-**Example:** Spring AI has `MessageChatMemoryAdvisor` with a JDBC chat memory repository (see [Spring AI](spring-ecosystem.md#spring-ai)). Use the conversation id as the key. Keep a window of the last N messages.
+**Example:** Spring AI has `MessageChatMemoryAdvisor` with a JDBC chat memory repository (see [Spring AI](spring-ecosystem.md#spring-ai)). Use the conversation id as the key. Keep a window of the last N messages. In Spring AI 2.1 this API is deprecated in favour of [session memory](https://docs.spring.io/spring-ai/reference/api/session.html) (checked Dec 2026).
 
 **Good and bad:**
 | Good | Bad |
@@ -858,6 +865,8 @@ flowchart LR
 ## Guardrails and safety
 
 **In one line:** Guardrails are checks before and after the model call that block bad input, bad output and risky actions.
+
+Which guardrails really hold, and the OWASP 2026 lists, are in [guardrails in production](ai-production.md#guardrails).
 
 **Story:** Airport security.
 - Check bags before boarding (input checks).
@@ -940,6 +949,8 @@ Regex catches simple patterns only. Names and addresses need an NER model (named
 ## Evaluating LLM features (evals)
 
 **In one line:** Evals are tests for LLM features: a fixed set of inputs, a way to score outputs, and a score you track over time.
+
+Agent evals, release gates and judge checks are in [evals in production](ai-production.md#evals). Traces are in [observability](ai-production.md#observability).
 
 **Story:** A cooking competition.
 - You cannot check a dish with `assertEquals`.
@@ -1036,6 +1047,8 @@ def run_eval(cases_file: str, classify) -> float:
 ## Making LLM features fast and cheap
 
 **In one line:** Cost is tokens × price, and latency is mostly output length and model size. So send fewer tokens, reuse work, and pick smaller models.
+
+Budgets, limits and agent costs are in [cost control](ai-production.md#cost-control).
 
 **Story:** Running a tea stall.
 - Make the common chai in a big batch (caching).

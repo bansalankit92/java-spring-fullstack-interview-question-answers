@@ -490,6 +490,42 @@
       ]
     },
     {
+      "id": "ag",
+      "group": "AI and LLMs",
+      "title": "Workflows, tool calling, agents",
+      "blurb": "Stages from code to agents, tool calling, approvals, durable runs",
+      "sources": [
+        {
+          "path": "docs/ai-agents-workflows.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "aip",
+      "group": "AI and LLMs",
+      "title": "LLM apps in production",
+      "blurb": "Context, guardrails, evals, observability, cost control",
+      "sources": [
+        {
+          "path": "docs/ai-production.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "asd",
+      "group": "AI and LLMs",
+      "title": "AI system design",
+      "blurb": "Six failures, the architecture, 5 worked designs",
+      "sources": [
+        {
+          "path": "docs/ai-system-design.md",
+          "level": 3
+        }
+      ]
+    },
+    {
       "id": "it",
       "group": "AI and LLMs",
       "title": "Inference, fine-tuning, local models",
