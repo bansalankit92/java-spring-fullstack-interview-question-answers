@@ -310,6 +310,7 @@
           '<a class="tile" href="/bookmarks/"><span class="k">Bookmarks</span><span class="v">' + st.bm.length + ' saved</span><span class="s">' + (st.bm.length ? "Read them in one go" : "Tap the bookmark icon while reading") + "</span></a>" +
         "</div>" +
         '<div><p class="label">Topics · ' + totalRead + " of " + Object.keys(CARDS).length + " cards read</p>" +
+        '<p class="order-hint">Start at the top and go down. Inside each group, the topics are in learning order.</p>' +
         groupsHTML() + "</div>" +
         '<div><p class="label">Your progress</p><p class="note" style="margin-bottom:10px">Progress is saved only in this browser. Export it to move to another phone or laptop.</p>' +
         '<div class="tools"><button class="chip" type="button" id="exportBtn">Export progress</button>' +
@@ -331,7 +332,9 @@
     });
   }
 
-  // Topic lists grouped by area (System design, Backend, Frontend, AI…), in the order of decks.json.
+  // Topic lists grouped by area (AI, System design, FDE, Java…), in the order of decks.json.
+  // Groups: the most important first (AI, system design, FDE), then the rest from the base up.
+  // Inside a group the topics are in learning order, top to bottom.
   function groupsHTML() {
     var groups = [], byName = {};
     DECKS.forEach(function (d) {
@@ -529,12 +532,13 @@
 
   // ---------- revise (crash course) ----------
   var V = { f: "todo", deck: "all", i: 0, flipped: false, shuffle: false, list: [] };
-  // Areas split flashcards by deck group: Backend (incl. system design, production), Frontend, AI.
+  // Areas split flashcards by deck group: Backend (every group not named below), Frontend, AI.
   var AREAS = [["all", "All areas"], ["be", "Backend"], ["fe", "Frontend"], ["ai", "AI"]];
   function curArea() { var a = st.area; return AREAS.some(function (x) { return x[0] === a; }) ? a : "all"; }
   function areaOf(deckId) {
     var g = (DECK[deckId] && DECK[deckId].group) || "";
-    if (g === "Frontend") return "fe";
+    if (deckId === "nd") return "be"; // Node.js sits after JavaScript in the list, but its flashcards are backend
+    if (g === "Frontend and Node.js") return "fe";
     if (g === "AI and LLMs") return "ai";
     if (g === "Interview day") return "iv";
     return "be";

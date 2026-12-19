@@ -7,6 +7,102 @@
   },
   "decks": [
     {
+      "id": "ai",
+      "group": "AI and LLMs",
+      "title": "AI and LLM basics",
+      "blurb": "How LLMs work, prompting, tool calling, agents, MCP, evals, cost",
+      "sources": [
+        {
+          "path": "docs/ai-llm-basics.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "rg",
+      "group": "AI and LLMs",
+      "title": "RAG",
+      "blurb": "Chunking, embeddings, vector DBs, hybrid search, evaluation",
+      "sources": [
+        {
+          "path": "docs/ai-rag.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "ag",
+      "group": "AI and LLMs",
+      "title": "Workflows, tool calling, agents",
+      "blurb": "Stages from code to agents, tool calling, approvals, durable runs",
+      "sources": [
+        {
+          "path": "docs/ai-agents-workflows.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "aip",
+      "group": "AI and LLMs",
+      "title": "LLM apps in production",
+      "blurb": "Context, guardrails, evals, observability, cost control",
+      "sources": [
+        {
+          "path": "docs/ai-production.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "asd",
+      "group": "AI and LLMs",
+      "title": "AI system design",
+      "blurb": "Six failures, the architecture, 5 worked designs",
+      "sources": [
+        {
+          "path": "docs/ai-system-design.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "it",
+      "group": "AI and LLMs",
+      "title": "Inference, fine-tuning, local models",
+      "blurb": "GPU math, quantization, Ollama, vLLM, LoRA on your own docs",
+      "sources": [
+        {
+          "path": "docs/ai-inference-training.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "ap",
+      "group": "AI and LLMs",
+      "title": "AI projects",
+      "blurb": "OCR, astrology assistant and a granth assistant, end to end",
+      "sources": [
+        {
+          "path": "docs/ai-projects.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "ac",
+      "group": "AI and LLMs",
+      "title": "Coding with AI assistants",
+      "blurb": "The workflow that works, context, reviewing AI code, interviews",
+      "sources": [
+        {
+          "path": "docs/ai-coding-assistants.md",
+          "level": 3
+        }
+      ]
+    },
+    {
       "id": "sd",
       "group": "System design",
       "title": "System design basics",
@@ -115,6 +211,18 @@
       ]
     },
     {
+      "id": "dsys",
+      "group": "System design",
+      "title": "Distributed systems",
+      "blurb": "Clocks, Raft, quorums, 2PC, CRDTs, Elasticsearch, RabbitMQ vs Kafka",
+      "sources": [
+        {
+          "path": "docs/distributed-systems.md",
+          "level": 3
+        }
+      ]
+    },
+    {
       "id": "ms",
       "group": "System design",
       "title": "Microservices patterns",
@@ -134,429 +242,6 @@
       "sources": [
         {
           "path": "docs/lld-case-studies.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "dsys",
-      "group": "System design",
-      "title": "Distributed systems",
-      "blurb": "Clocks, Raft, quorums, 2PC, CRDTs, Elasticsearch, RabbitMQ vs Kafka",
-      "sources": [
-        {
-          "path": "docs/distributed-systems.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "kf",
-      "group": "Backend",
-      "title": "Kafka",
-      "blurb": "Partitions, consumer groups, ordering, delivery, duplicates",
-      "sources": [
-        {
-          "path": "docs/kafka.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "db",
-      "group": "Backend",
-      "title": "Databases",
-      "blurb": "Joins, transactions, isolation levels, locking",
-      "sources": [
-        {
-          "path": "docs/databases.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "sq",
-      "group": "Backend",
-      "title": "SQL",
-      "blurb": "Indexes, EXPLAIN, window functions, CTEs, MVCC, 25 query problems",
-      "sources": [
-        {
-          "path": "docs/sql.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "hb",
-      "group": "Backend",
-      "title": "Hibernate and JPA",
-      "blurb": "Entity states, dirty checking, N+1, caching, locking, Hibernate 7",
-      "sources": [
-        {
-          "path": "docs/hibernate-jpa.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "rd",
-      "group": "Backend",
-      "title": "Redis",
-      "blurb": "Data types, caching patterns, locks, rate limiting, cluster",
-      "sources": [
-        {
-          "path": "docs/redis.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "mg",
-      "group": "Backend",
-      "title": "MongoDB",
-      "blurb": "Schema design, indexes, aggregation, replica sets, sharding",
-      "sources": [
-        {
-          "path": "docs/mongodb.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "jc",
-      "group": "Backend",
-      "title": "Java concurrency",
-      "blurb": "From threads to virtual threads, in 7 eras",
-      "sources": [
-        {
-          "path": "docs/java-concurrency.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "st",
-      "group": "Backend",
-      "title": "Java streams",
-      "blurb": "Collectors, map-reduce, gatherers and 65 coding problems",
-      "sources": [
-        {
-          "path": "docs/java-streams.md",
-          "level": 3,
-          "splitBold": [
-            "Stream coding problems (with answers)"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "oo",
-      "group": "Backend",
-      "title": "OOP, SOLID and design patterns",
-      "blurb": "4 pillars, SOLID, all 23 patterns, clean code",
-      "sources": [
-        {
-          "path": "docs/oop-clean-code.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "jv",
-      "group": "Backend",
-      "title": "Java",
-      "blurb": "Java 8 → 25, JVM memory, G1 vs ZGC, plus the 2019 Q&A",
-      "sources": [
-        {
-          "path": "docs/java.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "jcore",
-      "group": "Backend",
-      "title": "Core Java deep dive",
-      "blurb": "HashMap and ConcurrentHashMap internals, generics, exceptions, JVM, memory model",
-      "sources": [
-        {
-          "path": "docs/java-core.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "dsa",
-      "group": "Backend",
-      "title": "DSA: the coding round",
-      "blurb": "Big-O, 16 patterns, 47 problems in Java, a 4-week plan",
-      "sources": [
-        {
-          "path": "docs/dsa-coding-round.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "sp",
-      "group": "Backend",
-      "title": "Spring and Spring Boot",
-      "blurb": "Boot 2 → 4, MVC vs WebFlux, Spring Reactive in depth",
-      "sources": [
-        {
-          "path": "docs/spring.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "sk",
-      "group": "Backend",
-      "title": "Spring questions (README list)",
-      "blurb": "Every Spring Core, MVC, Boot, AOP question, answered short",
-      "sources": [
-        {
-          "path": "docs/spring-questions.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "se",
-      "group": "Backend",
-      "title": "Spring ecosystem",
-      "blurb": "Security, Data JPA, Cloud, observability, Batch, Spring AI",
-      "sources": [
-        {
-          "path": "docs/spring-ecosystem.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "tj",
-      "group": "Backend",
-      "title": "Testing Spring and Java",
-      "blurb": "JUnit 6, Mockito, slices, Testcontainers, flaky tests",
-      "sources": [
-        {
-          "path": "docs/spring-testing.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "wb",
-      "group": "Backend",
-      "title": "REST APIs and web services",
-      "blurb": "HTTP semantics, API design, pagination, versioning, SOAP",
-      "sources": [
-        {
-          "path": "docs/web-services.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "api",
-      "group": "Backend",
-      "title": "gRPC, GraphQL, WebSockets",
-      "blurb": "Protobuf, streaming, deadlines, load balancing, DataLoader, real-time scaling",
-      "sources": [
-        {
-          "path": "docs/api-protocols.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "nd",
-      "group": "Backend",
-      "title": "Node.js",
-      "blurb": "Event loop phases, streams, workers, scaling, memory leaks",
-      "sources": [
-        {
-          "path": "docs/nodejs.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "re",
-      "group": "Frontend",
-      "title": "React",
-      "blurb": "Rendering, hooks, performance, architecture, state, testing",
-      "sources": [
-        {
-          "path": "docs/react.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "js",
-      "group": "Frontend",
-      "title": "JavaScript",
-      "blurb": "Event loop, closures, promises, modern JS, 30 coding problems",
-      "sources": [
-        {
-          "path": "docs/javascript.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "ts",
-      "group": "Frontend",
-      "title": "TypeScript",
-      "blurb": "Narrowing, generics, utility types, tsconfig, TS 7",
-      "sources": [
-        {
-          "path": "docs/typescript.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "cx",
-      "group": "Frontend",
-      "title": "CSS and Tailwind",
-      "blurb": "Box model, flexbox, grid, modern CSS, Tailwind v4",
-      "sources": [
-        {
-          "path": "docs/css-tailwind.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "ui",
-      "group": "Frontend",
-      "title": "Frontend UI and web",
-      "blurb": "Browser rendering, accessibility, Core Web Vitals, security, frontend system design",
-      "sources": [
-        {
-          "path": "docs/frontend-ui.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "nx",
-      "group": "Frontend",
-      "title": "Next.js",
-      "blurb": "App Router, Server Components, rendering, BFF",
-      "sources": [
-        {
-          "path": "docs/nextjs.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "jt",
-      "group": "Frontend",
-      "title": "Testing JS, React and Node",
-      "blurb": "Vitest, Testing Library, MSW, Playwright, CI",
-      "sources": [
-        {
-          "path": "docs/js-testing.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "ai",
-      "group": "AI and LLMs",
-      "title": "AI and LLM basics",
-      "blurb": "How LLMs work, prompting, tool calling, agents, MCP, evals, cost",
-      "sources": [
-        {
-          "path": "docs/ai-llm-basics.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "rg",
-      "group": "AI and LLMs",
-      "title": "RAG",
-      "blurb": "Chunking, embeddings, vector DBs, hybrid search, evaluation",
-      "sources": [
-        {
-          "path": "docs/ai-rag.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "ag",
-      "group": "AI and LLMs",
-      "title": "Workflows, tool calling, agents",
-      "blurb": "Stages from code to agents, tool calling, approvals, durable runs",
-      "sources": [
-        {
-          "path": "docs/ai-agents-workflows.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "aip",
-      "group": "AI and LLMs",
-      "title": "LLM apps in production",
-      "blurb": "Context, guardrails, evals, observability, cost control",
-      "sources": [
-        {
-          "path": "docs/ai-production.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "asd",
-      "group": "AI and LLMs",
-      "title": "AI system design",
-      "blurb": "Six failures, the architecture, 5 worked designs",
-      "sources": [
-        {
-          "path": "docs/ai-system-design.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "it",
-      "group": "AI and LLMs",
-      "title": "Inference, fine-tuning, local models",
-      "blurb": "GPU math, quantization, Ollama, vLLM, LoRA on your own docs",
-      "sources": [
-        {
-          "path": "docs/ai-inference-training.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "ap",
-      "group": "AI and LLMs",
-      "title": "AI projects",
-      "blurb": "OCR, astrology assistant and a granth assistant, end to end",
-      "sources": [
-        {
-          "path": "docs/ai-projects.md",
-          "level": 3
-        }
-      ]
-    },
-    {
-      "id": "ac",
-      "group": "AI and LLMs",
-      "title": "Coding with AI assistants",
-      "blurb": "The workflow that works, context, reviewing AI code, interviews",
-      "sources": [
-        {
-          "path": "docs/ai-coding-assistants.md",
           "level": 3
         }
       ]
@@ -622,6 +307,237 @@
       ]
     },
     {
+      "id": "jv",
+      "group": "Java and DSA",
+      "title": "Java",
+      "blurb": "Java 8 → 25, JVM memory, G1 vs ZGC, plus the 2019 Q&A",
+      "sources": [
+        {
+          "path": "docs/java.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "jcore",
+      "group": "Java and DSA",
+      "title": "Core Java deep dive",
+      "blurb": "HashMap and ConcurrentHashMap internals, generics, exceptions, JVM, memory model",
+      "sources": [
+        {
+          "path": "docs/java-core.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "oo",
+      "group": "Java and DSA",
+      "title": "OOP, SOLID and design patterns",
+      "blurb": "4 pillars, SOLID, all 23 patterns, clean code",
+      "sources": [
+        {
+          "path": "docs/oop-clean-code.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "st",
+      "group": "Java and DSA",
+      "title": "Java streams",
+      "blurb": "Collectors, map-reduce, gatherers and 65 coding problems",
+      "sources": [
+        {
+          "path": "docs/java-streams.md",
+          "level": 3,
+          "splitBold": [
+            "Stream coding problems (with answers)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jc",
+      "group": "Java and DSA",
+      "title": "Java concurrency",
+      "blurb": "From threads to virtual threads, in 7 eras",
+      "sources": [
+        {
+          "path": "docs/java-concurrency.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "dsa",
+      "group": "Java and DSA",
+      "title": "DSA: the coding round",
+      "blurb": "Big-O, 16 patterns, 47 problems in Java, a 4-week plan",
+      "sources": [
+        {
+          "path": "docs/dsa-coding-round.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "group": "Databases",
+      "title": "Databases",
+      "blurb": "Joins, transactions, isolation levels, locking",
+      "sources": [
+        {
+          "path": "docs/databases.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "sq",
+      "group": "Databases",
+      "title": "SQL",
+      "blurb": "Indexes, EXPLAIN, window functions, CTEs, MVCC, 25 query problems",
+      "sources": [
+        {
+          "path": "docs/sql.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "rd",
+      "group": "Databases",
+      "title": "Redis",
+      "blurb": "Data types, caching patterns, locks, rate limiting, cluster",
+      "sources": [
+        {
+          "path": "docs/redis.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "mg",
+      "group": "Databases",
+      "title": "MongoDB",
+      "blurb": "Schema design, indexes, aggregation, replica sets, sharding",
+      "sources": [
+        {
+          "path": "docs/mongodb.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "sp",
+      "group": "Spring and Hibernate",
+      "title": "Spring and Spring Boot",
+      "blurb": "Boot 2 → 4, MVC vs WebFlux, Spring Reactive in depth",
+      "sources": [
+        {
+          "path": "docs/spring.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "sk",
+      "group": "Spring and Hibernate",
+      "title": "Spring questions (README list)",
+      "blurb": "Every Spring Core, MVC, Boot, AOP question, answered short",
+      "sources": [
+        {
+          "path": "docs/spring-questions.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "hb",
+      "group": "Spring and Hibernate",
+      "title": "Hibernate and JPA",
+      "blurb": "Entity states, dirty checking, N+1, caching, locking, Hibernate 7",
+      "sources": [
+        {
+          "path": "docs/hibernate-jpa.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "se",
+      "group": "Spring and Hibernate",
+      "title": "Spring ecosystem",
+      "blurb": "Security, Data JPA, Cloud, observability, Batch, Spring AI",
+      "sources": [
+        {
+          "path": "docs/spring-ecosystem.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "tj",
+      "group": "Spring and Hibernate",
+      "title": "Testing Spring and Java",
+      "blurb": "JUnit 6, Mockito, slices, Testcontainers, flaky tests",
+      "sources": [
+        {
+          "path": "docs/spring-testing.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "sb",
+      "group": "Spring and Hibernate",
+      "title": "Debugging Spring Boot",
+      "blurb": "Startup errors, missing beans, breakpoints inside Spring, slow apps",
+      "sources": [
+        {
+          "path": "docs/spring-debugging.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "wb",
+      "group": "APIs and messaging",
+      "title": "REST APIs and web services",
+      "blurb": "HTTP semantics, API design, pagination, versioning, SOAP",
+      "sources": [
+        {
+          "path": "docs/web-services.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "group": "APIs and messaging",
+      "title": "gRPC, GraphQL, WebSockets",
+      "blurb": "Protobuf, streaming, deadlines, load balancing, DataLoader, real-time scaling",
+      "sources": [
+        {
+          "path": "docs/api-protocols.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "kf",
+      "group": "APIs and messaging",
+      "title": "Kafka",
+      "blurb": "Partitions, consumer groups, ordering, delivery, duplicates",
+      "sources": [
+        {
+          "path": "docs/kafka.md",
+          "level": 3
+        }
+      ]
+    },
+    {
       "id": "dk",
       "group": "Production",
       "title": "Docker and Kubernetes",
@@ -658,13 +574,97 @@
       ]
     },
     {
-      "id": "sb",
-      "group": "Production",
-      "title": "Debugging Spring Boot",
-      "blurb": "Startup errors, missing beans, breakpoints inside Spring, slow apps",
+      "id": "js",
+      "group": "Frontend and Node.js",
+      "title": "JavaScript",
+      "blurb": "Event loop, closures, promises, modern JS, 30 coding problems",
       "sources": [
         {
-          "path": "docs/spring-debugging.md",
+          "path": "docs/javascript.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "ts",
+      "group": "Frontend and Node.js",
+      "title": "TypeScript",
+      "blurb": "Narrowing, generics, utility types, tsconfig, TS 7",
+      "sources": [
+        {
+          "path": "docs/typescript.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "cx",
+      "group": "Frontend and Node.js",
+      "title": "CSS and Tailwind",
+      "blurb": "Box model, flexbox, grid, modern CSS, Tailwind v4",
+      "sources": [
+        {
+          "path": "docs/css-tailwind.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "group": "Frontend and Node.js",
+      "title": "Frontend UI and web",
+      "blurb": "Browser rendering, accessibility, Core Web Vitals, security, frontend system design",
+      "sources": [
+        {
+          "path": "docs/frontend-ui.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "re",
+      "group": "Frontend and Node.js",
+      "title": "React",
+      "blurb": "Rendering, hooks, performance, architecture, state, testing",
+      "sources": [
+        {
+          "path": "docs/react.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "nx",
+      "group": "Frontend and Node.js",
+      "title": "Next.js",
+      "blurb": "App Router, Server Components, rendering, BFF",
+      "sources": [
+        {
+          "path": "docs/nextjs.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "nd",
+      "group": "Frontend and Node.js",
+      "title": "Node.js",
+      "blurb": "Event loop phases, streams, workers, scaling, memory leaks",
+      "sources": [
+        {
+          "path": "docs/nodejs.md",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "jt",
+      "group": "Frontend and Node.js",
+      "title": "Testing JS, React and Node",
+      "blurb": "Vitest, Testing Library, MSW, Playwright, CI",
+      "sources": [
+        {
+          "path": "docs/js-testing.md",
           "level": 3
         }
       ]

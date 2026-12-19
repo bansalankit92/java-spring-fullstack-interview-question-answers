@@ -81,6 +81,10 @@ mark { background: var(--hl); color: var(--hl-ink); padding: 0 2px; border-radiu
 .group { display: grid; gap: 8px; margin-top: 14px; }
 .group:first-of-type { margin-top: 0; }
 .group-title { font-size: 17px; }
+/* The topic groups are in the order to study them, so each one shows its step number. */
+.group { counter-increment: step; }
+.group-title::before { content: counter(step) ". "; color: var(--muted); font-variant-numeric: tabular-nums; }
+.order-hint { font-size: 13.5px; color: var(--muted); margin: -2px 0 12px; }
 .deck { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; color: var(--ink); text-decoration: none; }
 .deck b { font-family: var(--display); font-size: 17px; }
 .deck .meta { grid-column: 1; color: var(--muted); font-size: 13px; }

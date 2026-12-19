@@ -12,6 +12,7 @@ Answers are written in **simple English**, with a real-life story first, a small
 **Table of contents**
 
 - [How to use this guide](#how-to-use-this-guide)
+- [What to learn first (learning order)](#what-to-learn-first-learning-order)
 - [Study plans](#study-plans)
   - [2-week plan](#2-week-plan)
   - [1-month plan](#1-month-plan)
@@ -33,12 +34,6 @@ Answers are written in **simple English**, with a real-life story first, a small
   - [Clean Code](#clean-code)
   - [Design Patterns](#design-patterns)
   - [Object Oriented Design](#object-oriented-design)
-- [Frontend](#frontend)
-  - [General](#general)
-  - [Js](#js)
-  - [HTML](#html)
-  - [CSS](#css)
-  - [Next.js](#nextjs)
 - [Backend](#backend)
   - [Java](#java)
   - [Spring](#spring)
@@ -60,6 +55,12 @@ Answers are written in **simple English**, with a real-life story first, a small
   - [Kubernetes](#kubernetes)
   - [Redis](#redis)
   - [Akka](#akka)
+- [Frontend](#frontend)
+  - [General](#general)
+  - [Js](#js)
+  - [HTML](#html)
+  - [CSS](#css)
+  - [Next.js](#nextjs)
 - [AI and LLMs](#ai-and-llms)
 - [Forward Deployed Engineer (FDE)](#forward-deployed-engineer-fde)
 - [Production-ready apps](#production-ready-apps)
@@ -85,6 +86,26 @@ Every answer follows the same shape:
 | **Good and bad** | Seniors always talk about trade-offs |
 | **Say this in the interview** | Ready-made answer in simple words |
 | **They may ask next** | Follow-up questions |
+
+## What to learn first (learning order)
+
+Not sure what to pick? The topics build on each other. Go step by step, from the top. Inside a step, read from left to right.
+The [study app](https://interviewprep.ankitbansal.dev/) has the same groups. It shows AI, system design and FDE first, then the rest in this order.
+
+| Step | Area | Read in this order | Why it comes here |
+|---|---|---|---|
+| 1 | **Java and DSA** | [Java](docs/java.md) → [Core Java deep dive](docs/java-core.md) → [OOP, SOLID, design patterns](docs/oop-clean-code.md) → [Streams](docs/java-streams.md) → [Concurrency](docs/java-concurrency.md) → [DSA: the coding round](docs/dsa-coding-round.md) | The language is the base for everything else. Solve 2 DSA problems every day from day 1. |
+| 2 | **Databases** | [Transactions and locking](docs/databases.md) → [SQL](docs/sql.md) → [Redis](docs/redis.md) → [MongoDB](docs/mongodb.md) | Hibernate and system design both need SQL, transactions and caching. |
+| 3 | **Spring and Hibernate** | [Spring and Spring Boot](docs/spring.md) → [Spring questions](docs/spring-questions.md) → [Hibernate and JPA](docs/hibernate-jpa.md) → [Spring ecosystem](docs/spring-ecosystem.md) → [Testing](docs/spring-testing.md) → [Debugging Spring Boot](docs/spring-debugging.md) | Needs Java and SQL. Learn the core first, then the libraries on top of it. |
+| 4 | **APIs and messaging** | [REST APIs and web services](docs/web-services.md) → [gRPC, GraphQL, WebSockets](docs/api-protocols.md) → [Kafka](docs/kafka.md) | How services talk to each other. Kafka comes last because the microservices patterns in step 5 use it. |
+| 5 | **System design** | [Basics](docs/system-design.md) → [Case studies](docs/system-design.md#case-studies) → [Distributed systems](docs/distributed-systems.md) → [Microservices patterns](docs/microservices.md) → [Low-level design](docs/lld-case-studies.md) | Uses everything from steps 1 to 4. |
+| 6 | **Production** | [Docker and Kubernetes](docs/docker-kubernetes.md) → [Cloud](docs/cloud.md) → [Production-ready apps](docs/production-ready.md) | How the system you designed is deployed, watched and fixed. |
+| 7 | **Frontend and Node.js** (full-stack roles) | [JavaScript](docs/javascript.md) → [TypeScript](docs/typescript.md) → [CSS and Tailwind](docs/css-tailwind.md) → [Frontend UI and web](docs/frontend-ui.md) → [React](docs/react.md) → [Next.js](docs/nextjs.md) → [Node.js](docs/nodejs.md) → [Testing](docs/js-testing.md) | JavaScript first. React, Next.js and Node.js all stand on it. |
+| 8 | **AI and LLMs** | [Basics](docs/ai-llm-basics.md) → [RAG](docs/ai-rag.md) → [Workflows and agents](docs/ai-agents-workflows.md) → [Production](docs/ai-production.md) → [AI system design](docs/ai-system-design.md) → [Inference and fine-tuning](docs/ai-inference-training.md) → [Projects](docs/ai-projects.md) → [Coding with AI assistants](docs/ai-coding-assistants.md) | Easier after system design, because the same building blocks come back. |
+| 9 | **Forward Deployed Engineer** (only for that role) | [The role](docs/forward-deployed-engineer.md) → [Python](docs/python-for-java-engineers.md) → [Data engineering](docs/data-engineering.md) → [Enterprise integration](docs/enterprise-integration.md) → [Customer skills](docs/fde-customer-skills.md) | Same order as the [6-week FDE plan](#6-week-fde-plan). |
+| 10 | **Interview day** | [Senior and staff engineering](docs/senior-engineering.md) → [Behavioral questions](#behavioral-questions) → [Crash course](#crash-course-last-minute-preparation) → [Questions to ask the interviewer](#questions-to-ask-the-interviewer) | The last days before the interview. |
+
+**Interview date is close?** Use a [study plan](#study-plans) instead. The plans start with system design on purpose, because it is asked the most in senior interviews. This table is for learning from the base up and for filling gaps.
 
 ## Study plans
 
@@ -617,168 +638,29 @@ Answers: [lld-case-studies.md](docs/lld-case-studies.md#questions-from-the-readm
 * [Design Cricinfo](docs/lld-case-studies.md#design-cricinfo-1)
 * [Design Facebook - a social network](docs/lld-case-studies.md#design-facebook---a-social-network-1)
 
-## Frontend  
-
-**Answers (simple English, with diagrams and code):**
-
-| Topic | What's inside |
-|---|---|
-| [React](docs/react.md) | How React renders, hooks (stale closures, when not to use `useEffect`), performance, React 19, architecture for big apps, design systems, state, data fetching, testing, the "500k-line app in 90 days" question |
-| [JavaScript](docs/javascript.md) | Event loop, closures, `this`, prototypes, promises, V8 engine, callbacks, functional programming, DOM events, generators, Proxy, Web Workers, 15 output puzzles, 45 coding problems (debounce, `Promise.all`, Promise from scratch, LRU…) |
-| [TypeScript](docs/typescript.md) | Narrowing, generics, utility and mapped types, `satisfies`, tsconfig, TS 6 → 7, 16 coding tasks |
-| [CSS and Tailwind](docs/css-tailwind.md) | Box model, specificity, flexbox, grid, responsive, modern CSS, Tailwind v4, 14 coding tasks |
-| [Frontend UI and web](docs/frontend-ui.md) | What happens when you type a URL, browser rendering, accessibility, Core Web Vitals, frontend security, frontend system design |
-| [Next.js](docs/nextjs.md) | App Router, Server vs Client Components, rendering, caching and Cache Components, Server Actions, auth and BFF with Spring, deployment, security, e-commerce page design |
-| [Testing JS, React and Node](docs/js-testing.md) | Vitest vs Jest, Testing Library, MSW, Playwright, accessibility tests, flaky tests, CI |
-
-The older question lists below are answered in these files.
-
-### General
-Answers: [frontend-ui.md](docs/frontend-ui.md#general-questions-from-the-readme-list)
-
-
-* [What did you learn yesterday/this week?](docs/frontend-ui.md#what-did-you-learn-yesterdaythis-week)
-* [What excites or interests you about coding?](docs/frontend-ui.md#what-excites-or-interests-you-about-coding)
-* [What is a recent technical challenge you experienced and how did you solve it?](docs/frontend-ui.md#what-is-a-recent-technical-challenge-you-experienced-and-how-did-you-solve-it)
-* [When building a new web site or maintaining one, can you explain some techniques you have used to increase performance?](docs/frontend-ui.md#when-building-a-new-web-site-or-maintaining-one-can-you-explain-some-techniques-you-have-used-to-increase-performance)
-* [Can you describe some SEO best practices or techniques you have used lately?](docs/frontend-ui.md#can-you-describe-some-seo-best-practices-or-techniques-you-have-used-lately)
-* [Can you explain any common techniques or recent issues solved in regards to front-end security?](docs/frontend-ui.md#can-you-explain-any-common-techniques-or-recent-issues-solved-in-regards-to-front-end-security)
-* [What actions have you personally taken on recent projects to increase maintainability of your code?](docs/frontend-ui.md#what-actions-have-you-personally-taken-on-recent-projects-to-increase-maintainability-of-your-code)
-* [Which version control systems are you familiar with?](docs/frontend-ui.md#which-version-control-systems-are-you-familiar-with)
-* [Can you describe your workflow when you create a web page?](docs/frontend-ui.md#can-you-describe-your-workflow-when-you-create-a-web-page)
-* [If you have 5 different stylesheets, how would you best integrate them into the site?](docs/frontend-ui.md#if-you-have-5-different-stylesheets-how-would-you-best-integrate-them-into-the-site)
-* [Can you describe the difference between progressive enhancement and graceful degradation?](docs/frontend-ui.md#can-you-describe-the-difference-between-progressive-enhancement-and-graceful-degradation)
-* [How would you optimize a website's assets/resources?](docs/frontend-ui.md#how-would-you-optimize-a-websites-assetsresources)
-* [What does CORS stand for and what issue does it address?](docs/frontend-ui.md#what-does-cors-stand-for-and-what-issue-does-it-address)
-* [Do you have any pet projects? What kind?](docs/frontend-ui.md#do-you-have-any-pet-projects-what-kind)
-* [Explain your current project with data flow architecture, file structure,...?](docs/frontend-ui.md#explain-your-current-project-with-data-flow-architecture-file-structure)
-
-### Js
-Answers: [javascript.md](docs/javascript.md#questions-from-the-readme-list)
-
-**Basics**
-* [JavaScript Fundamentals](docs/javascript.md#javascript-fundamentals)
-* [Code quality](docs/javascript.md#code-quality)
-* [Objects: (this, GC, new)](docs/javascript.md#objects-this-gc-new)
-* [Data types and DS](docs/javascript.md#data-types-and-ds)
-* [Advanced working with functions (Closures, NFE, call/apply)](docs/javascript.md#advanced-working-with-functions-closures-nfe-callapply)
-* [Object properties configuration](docs/javascript.md#object-properties-configuration)
-* [Prototypes, inheritance](docs/javascript.md#prototypes-inheritance)
-* [Classes](docs/javascript.md#classes)
-* [Error handling](docs/javascript.md#error-handling)
-* [Promises, async/await, callbacks](docs/javascript.md#promises-asyncawait-callbacks)
-* [Generators, advanced iteration](docs/javascript.md#generators-advanced-iteration)
-* [Modules](docs/javascript.md#modules)
-
-**Advanced**
-* [Browser: Document, Events, Interfaces](docs/javascript.md#browser-document-events-interfaces)
-* [Frames and windows](docs/javascript.md#frames-and-windows)
-* [Binary data, files](docs/javascript.md#binary-data-files)
-* [Network requests - websockets/http](docs/javascript.md#network-requests---websocketshttp)
-* [Storage and IndexDB](docs/javascript.md#storage-and-indexdb)
-* [Animation](docs/javascript.md#animation)
-* [Web components](docs/javascript.md#web-components)
-* [Regular expressions](docs/javascript.md#regular-expressions)
-* [Web workers](docs/javascript.md#web-workers)
-* [Caching API](docs/javascript.md#caching-api)
-* [Accessibility](docs/javascript.md#accessibility)
-
-**New features**
-* [ES2015](docs/javascript.md#es2015)
-* [ES6](docs/javascript.md#es6)
-* [ES7](docs/javascript.md#es7)
-
-[JavaScript Concepts JavaScript Professionals Must Know Well](http://javascriptissexy.com/16-javascript-concepts-you-must-know-well/)  
-### HTML
-Answers: [frontend-ui.md](docs/frontend-ui.md#html-questions-from-the-readme-list)
-
-* [What were some of the key goals and motivations for the HTML5 specification?](docs/frontend-ui.md#what-were-some-of-the-key-goals-and-motivations-for-the-html5-specification)
-* [What are some of the key new features in HTML5?](docs/frontend-ui.md#what-are-some-of-the-key-new-features-in-html5)
-* [What are “web workers”?](docs/frontend-ui.md#what-are-web-workers)
-* [How do you indicate the character set being used by an HTML5 document? How does this differ from older HTML standards?](docs/frontend-ui.md#how-do-you-indicate-the-character-set-being-used-by-an-html5-document-how-does-this-differ-from-older-html-standards)
-* [Discuss the differences between an HTML specification and a browser’s implementation thereof.](docs/frontend-ui.md#discuss-the-differences-between-an-html-specification-and-a-browsers-implementation-thereof)
-* [Briefly describe the correct usage of the following HTML5 semantic elements: `<header>, <article>, <section>, <footer>`.](docs/frontend-ui.md#briefly-describe-the-correct-usage-of-the-following-html5-semantic-elements-header-article-section-footer)
-* [Can a `<section>` contain `<article>` elements? Can an `<article>` contain `<section>` elements? Provide usage examples.](docs/frontend-ui.md#can-a-section-contain-article-elements-can-an-article-contain-section-elements-provide-usage-examples)
-* [Can a web page contain multiple `<header>` elements? What about `<footer>` elements?](docs/frontend-ui.md#can-a-web-page-contain-multiple-header-elements-what-about-footer-elements)
-* [Describe the relationship between the `<header>` and `<h1>` tags in HTML5.](docs/frontend-ui.md#describe-the-relationship-between-the-header-and-h1-tags-in-html5)
-* [Give a simple implementation of the `<video>` tag to embed a video stored at http://www.example.com/amazing_video.mp4. Give the video a width of 640 pixels by 360 pixels. Provide the user with controls.](docs/frontend-ui.md#give-a-simple-implementation-of-the-video-tag-to-embed-a-video-stored-at-httpwwwexamplecomamazing_videomp4-give-the-video-a-width-of-640-pixels-by-360-pixels-provide-the-user-with-controls)
-* [Write the code necessary to create a 300 pixel by 300 pixel `<canvas>`. Within it, paint a blue 100 pixel by 100 pixel square with the top-left corner of the square located 50 pixels from both the top and left edges of the canvas.](docs/frontend-ui.md#write-the-code-necessary-to-create-a-300-pixel-by-300-pixel-canvas-within-it-paint-a-blue-100-pixel-by-100-pixel-square-with-the-top-left-corner-of-the-square-located-50-pixels-from-both-the-top-and-left-edges-of-the-canvas)
-* [What is HTML5 Web Storage? Explain localStorage, sessionStorage, cookies.](docs/frontend-ui.md#what-is-html5-web-storage-explain-localstorage-sessionstorage-cookies)
-* [What is the difference between span and div?](docs/frontend-ui.md#what-is-the-difference-between-span-and-div)
-* [What is the Geolocation API in HTML5?](docs/frontend-ui.md#what-is-the-geolocation-api-in-html5)
-* [What’s one main result if you do not specify a doctype in an HTML page?](docs/frontend-ui.md#whats-one-main-result-if-you-do-not-specify-a-doctype-in-an-html-page)
-* [What’s the difference between the `<svg> and <canvas>` elements?](docs/frontend-ui.md#whats-the-difference-between-the-svg-and-canvas-elements)
-* [Describe the difference between `<script>, <script async> and <script defer>`.](docs/frontend-ui.md#describe-the-difference-between-script-script-async-and-script-defer)
-* [Why is it generally a good idea to position CSS `<link>s between <head></head> and JS <script>`s just before `</body>`? Do you know any exceptions?](docs/frontend-ui.md#why-is-it-generally-a-good-idea-to-position-css-links-between-headhead-and-js-scripts-just-before-body-do-you-know-any-exceptions)
-* [Why Meta tags are used in HTML?](docs/frontend-ui.md#why-meta-tags-are-used-in-html)
-
-### CSS
-Answers: [css-tailwind.md](docs/css-tailwind.md#questions-from-the-readme-list)
-
-* [CSS Selectors](docs/css-tailwind.md#css-selectors)
-* [CSS Box Model](docs/css-tailwind.md#css-box-model)
-* [CSS Layout](docs/css-tailwind.md#css-layout)
-* [Styling Text with CSS](docs/css-tailwind.md#styling-text-with-css)
-* [Styling Boxes with CSS](docs/css-tailwind.md#styling-boxes-with-css)
-* [CSS Units](docs/css-tailwind.md#css-units)
-* [CSS Colors and Gradients](docs/css-tailwind.md#css-colors-and-gradients)
-* [CSS Transitions and Animations](docs/css-tailwind.md#css-transitions-and-animations)
-* [CSS Transforms](docs/css-tailwind.md#css-transforms)
-* [CSS Pseudo-classes and Pseudo-elements](docs/css-tailwind.md#css-pseudo-classes-and-pseudo-elements)
-* [CSS At-Rules (e.g. Media Queries)](docs/css-tailwind.md#css-at-rules-eg-media-queries)
-* [CSS Specificity](docs/css-tailwind.md#css-specificity)
-* [CSS Preprocessors](docs/css-tailwind.md#css-preprocessors)
-* [CSS Naming Systems and Architecture](docs/css-tailwind.md#css-naming-systems-and-architecture)
-
-**Interview Questions**
-* [Describe Floats and how they work.](docs/css-tailwind.md#describe-floats-and-how-they-work)
-* [Describe z-index and how stacking context is formed.](docs/css-tailwind.md#describe-z-index-and-how-stacking-context-is-formed)
-* [Describe BFC (Block Formatting Context) and how it works.](docs/css-tailwind.md#describe-bfc-block-formatting-context-and-how-it-works)
-* [How would you approach fixing browser-specific styling issues?](docs/css-tailwind.md#how-would-you-approach-fixing-browser-specific-styling-issues)
-* [Have you ever used a grid system, and if so, what do you prefer?](docs/css-tailwind.md#have-you-ever-used-a-grid-system-and-if-so-what-do-you-prefer)
-* [Have you used or implemented media queries or mobile specific layouts/CSS?](docs/css-tailwind.md#have-you-used-or-implemented-media-queries-or-mobile-specific-layoutscss)
-* [Can you give an example of an @media property other than screen?](docs/css-tailwind.md#can-you-give-an-example-of-an-media-property-other-than-screen)
-* [What are the advantages/disadvantages of using CSS preprocessors?](docs/css-tailwind.md#what-are-the-advantagesdisadvantages-of-using-css-preprocessors)
-* [Explain your understanding of the box model and how you would tell the browser in CSS to render your layout in different box models.](docs/css-tailwind.md#explain-your-understanding-of-the-box-model-and-how-you-would-tell-the-browser-in-css-to-render-your-layout-in-different-box-models)
-* [What does * { box-sizing: border-box; } do? What are its advantages?](docs/css-tailwind.md#what-does---box-sizing-border-box--do-what-are-its-advantages)
-* [What is the CSS display property and can you give a few examples of its use?](docs/css-tailwind.md#what-is-the-css-display-property-and-can-you-give-a-few-examples-of-its-use)
-* [What’s the difference between inline and inline-block?](docs/css-tailwind.md#whats-the-difference-between-inline-and-inline-block)
-* [What’s the difference between the “nth-of-type()” and “nth-child()” selectors?](docs/css-tailwind.md#whats-the-difference-between-the-nth-of-type-and-nth-child-selectors)
-* [What’s the difference between a relative, fixed, absolute and statically positioned element?](docs/css-tailwind.md#whats-the-difference-between-a-relative-fixed-absolute-and-statically-positioned-element)
-* [What existing CSS frameworks have you used locally, or in production? How would you change/improve them?](docs/css-tailwind.md#what-existing-css-frameworks-have-you-used-locally-or-in-production-how-would-you-changeimprove-them)
-* [Have you played around with the new CSS Flexbox or Grid specs?](docs/css-tailwind.md#have-you-played-around-with-the-new-css-flexbox-or-grid-specs)
-* [Can you explain the difference between coding a web site to be responsive versus using a mobile-first strategy?](docs/css-tailwind.md#can-you-explain-the-difference-between-coding-a-web-site-to-be-responsive-versus-using-a-mobile-first-strategy)
-* [What is CSS selector specificity and how does it work?](docs/css-tailwind.md#what-is-css-selector-specificity-and-how-does-it-work)
-
-
-### Next.js
-Answers: [docs/nextjs.md](docs/nextjs.md)
-- [Next.js architecture and Server Components](docs/nextjs.md#nextjs-architecture-and-server-components) (App Router, Server vs Client Components, SSR / SSG / ISR, caching, Next.js 15 → 16, calling a Spring Boot backend)
-- Coming next: Server Actions, Route Handlers, performance for large apps, React 19 basics.
-
 ## Backend
 
 **Answers (simple English, with diagrams and code):**
 
 | Topic | What's inside |
 |---|---|
-| [Core Java deep dive](docs/java-core.md) | HashMap and ConcurrentHashMap internals, collections Big-O, strings, generics, exceptions, class loading, JIT, Java memory model, 15 coding questions |
 | [Java](docs/java.md) · [concurrency](docs/java-concurrency.md) · [streams](docs/java-streams.md) | Java 8 → 25, JVM memory, GC, threads to virtual threads, 65 stream problems |
-| [DSA: the coding round](docs/dsa-coding-round.md) | How the round is scored, Big-O, 16 patterns, 47 problems with tested Java, a 4-week plan |
+| [Core Java deep dive](docs/java-core.md) | HashMap and ConcurrentHashMap internals, collections Big-O, strings, generics, exceptions, class loading, JIT, Java memory model, 15 coding questions |
 | [OOP, SOLID, design patterns, clean code](docs/oop-clean-code.md) | 4 pillars, SOLID with bad/good code, all 23 GoF patterns, clean code, code smells |
-| [Spring and Spring Boot](docs/spring.md) | **Spring Core** (IoC, bean scopes, lifecycle, stereotypes, annotations cheat sheet), how Boot works, **AOP proxies**, **DispatcherServlet, filters vs interceptors**, Boot 2 → 4, WebFlux |
-| [Spring questions (README list)](docs/spring-questions.md) | Every Spring Core, MVC, Boot, AOP and Spring 5 question below, answered |
-| [Spring ecosystem](docs/spring-ecosystem.md) | Security (filter chain, JWT, OAuth2), Data JPA, validation, caching, Spring Cloud, observability, Batch, Spring AI |
-| [Testing Spring and Java](docs/spring-testing.md) | JUnit 6, Mockito, test slices, `@MockitoBean`, Testcontainers, flaky tests, coverage |
-| [Hibernate and JPA](docs/hibernate-jpa.md) | Entity states, persistence context, dirty checking, N+1, caching, batching, locking, Hibernate 7 |
+| [DSA: the coding round](docs/dsa-coding-round.md) | How the round is scored, Big-O, 16 patterns, 47 problems with tested Java, a 4-week plan |
 | [SQL](docs/sql.md) · [transactions and locking](docs/databases.md) | Indexes, EXPLAIN, window functions, CTEs, MVCC, partitioning, 25 query problems |
 | [Redis](docs/redis.md) · [MongoDB](docs/mongodb.md) | Caching patterns, locks, rate limiting, cluster · schema design, indexes, aggregation, sharding |
+| [Spring and Spring Boot](docs/spring.md) | **Spring Core** (IoC, bean scopes, lifecycle, stereotypes, annotations cheat sheet), how Boot works, **AOP proxies**, **DispatcherServlet, filters vs interceptors**, Boot 2 → 4, WebFlux |
+| [Spring questions (README list)](docs/spring-questions.md) | Every Spring Core, MVC, Boot, AOP and Spring 5 question below, answered |
+| [Hibernate and JPA](docs/hibernate-jpa.md) | Entity states, persistence context, dirty checking, N+1, caching, batching, locking, Hibernate 7 |
+| [Spring ecosystem](docs/spring-ecosystem.md) | Security (filter chain, JWT, OAuth2), Data JPA, validation, caching, Spring Cloud, observability, Batch, Spring AI |
+| [Testing Spring and Java](docs/spring-testing.md) | JUnit 6, Mockito, test slices, `@MockitoBean`, Testcontainers, flaky tests, coverage |
+| [Debugging Spring Boot](docs/spring-debugging.md) | Startup errors, missing beans, breakpoints inside Spring, slow apps |
 | [REST APIs and web services](docs/web-services.md) | HTTP semantics, status codes, API design, pagination, versioning, ETags, webhooks, SOAP |
 | [gRPC, GraphQL and WebSockets](docs/api-protocols.md) | HTTP/2, Protobuf, streaming, deadlines, gRPC load balancing, Spring gRPC, DataLoader, federation, scaling WebSockets, choosing an API style |
-| [Distributed systems](docs/distributed-systems.md) | Clocks, Raft consensus, quorums, consistency models, 2PC and TCC, CRDTs, gossip, Elasticsearch internals, RabbitMQ vs Kafka vs SQS |
 | [Kafka](docs/kafka.md) · [Microservices](docs/microservices.md) | KRaft, replication, exactly-once, DLT · 12-factor, saga, outbox, CQRS, DDD, anti-patterns |
+| [Distributed systems](docs/distributed-systems.md) | Clocks, Raft consensus, quorums, consistency models, 2PC and TCC, CRDTs, gossip, Elasticsearch internals, RabbitMQ vs Kafka vs SQS |
 | [Node.js](docs/nodejs.md) | Event loop, libuv, streams, auth, databases, queues, WebSockets, 12 coding problems |
-| [Debugging Spring Boot](docs/spring-debugging.md) | Startup errors, missing beans, breakpoints inside Spring, slow apps |
 
 The older question lists below link each question to its answer.
 
@@ -1750,6 +1632,145 @@ Akka is a open-source library or a toolkit written in Scala to create concurrent
 * [Co-ordination](docs/microservices.md#co-ordination)
 
 https://doc.akka.io/docs/akka/current/general/index.html
+
+## Frontend  
+
+**Answers (simple English, with diagrams and code):**
+
+| Topic | What's inside |
+|---|---|
+| [JavaScript](docs/javascript.md) | Event loop, closures, `this`, prototypes, promises, V8 engine, callbacks, functional programming, DOM events, generators, Proxy, Web Workers, 15 output puzzles, 45 coding problems (debounce, `Promise.all`, Promise from scratch, LRU…) |
+| [TypeScript](docs/typescript.md) | Narrowing, generics, utility and mapped types, `satisfies`, tsconfig, TS 6 → 7, 16 coding tasks |
+| [CSS and Tailwind](docs/css-tailwind.md) | Box model, specificity, flexbox, grid, responsive, modern CSS, Tailwind v4, 14 coding tasks |
+| [Frontend UI and web](docs/frontend-ui.md) | What happens when you type a URL, browser rendering, accessibility, Core Web Vitals, frontend security, frontend system design |
+| [React](docs/react.md) | How React renders, hooks (stale closures, when not to use `useEffect`), performance, React 19, architecture for big apps, design systems, state, data fetching, testing, the "500k-line app in 90 days" question |
+| [Next.js](docs/nextjs.md) | App Router, Server vs Client Components, rendering, caching and Cache Components, Server Actions, auth and BFF with Spring, deployment, security, e-commerce page design |
+| [Testing JS, React and Node](docs/js-testing.md) | Vitest vs Jest, Testing Library, MSW, Playwright, accessibility tests, flaky tests, CI |
+
+The older question lists below are answered in these files.
+
+### General
+Answers: [frontend-ui.md](docs/frontend-ui.md#general-questions-from-the-readme-list)
+
+
+* [What did you learn yesterday/this week?](docs/frontend-ui.md#what-did-you-learn-yesterdaythis-week)
+* [What excites or interests you about coding?](docs/frontend-ui.md#what-excites-or-interests-you-about-coding)
+* [What is a recent technical challenge you experienced and how did you solve it?](docs/frontend-ui.md#what-is-a-recent-technical-challenge-you-experienced-and-how-did-you-solve-it)
+* [When building a new web site or maintaining one, can you explain some techniques you have used to increase performance?](docs/frontend-ui.md#when-building-a-new-web-site-or-maintaining-one-can-you-explain-some-techniques-you-have-used-to-increase-performance)
+* [Can you describe some SEO best practices or techniques you have used lately?](docs/frontend-ui.md#can-you-describe-some-seo-best-practices-or-techniques-you-have-used-lately)
+* [Can you explain any common techniques or recent issues solved in regards to front-end security?](docs/frontend-ui.md#can-you-explain-any-common-techniques-or-recent-issues-solved-in-regards-to-front-end-security)
+* [What actions have you personally taken on recent projects to increase maintainability of your code?](docs/frontend-ui.md#what-actions-have-you-personally-taken-on-recent-projects-to-increase-maintainability-of-your-code)
+* [Which version control systems are you familiar with?](docs/frontend-ui.md#which-version-control-systems-are-you-familiar-with)
+* [Can you describe your workflow when you create a web page?](docs/frontend-ui.md#can-you-describe-your-workflow-when-you-create-a-web-page)
+* [If you have 5 different stylesheets, how would you best integrate them into the site?](docs/frontend-ui.md#if-you-have-5-different-stylesheets-how-would-you-best-integrate-them-into-the-site)
+* [Can you describe the difference between progressive enhancement and graceful degradation?](docs/frontend-ui.md#can-you-describe-the-difference-between-progressive-enhancement-and-graceful-degradation)
+* [How would you optimize a website's assets/resources?](docs/frontend-ui.md#how-would-you-optimize-a-websites-assetsresources)
+* [What does CORS stand for and what issue does it address?](docs/frontend-ui.md#what-does-cors-stand-for-and-what-issue-does-it-address)
+* [Do you have any pet projects? What kind?](docs/frontend-ui.md#do-you-have-any-pet-projects-what-kind)
+* [Explain your current project with data flow architecture, file structure,...?](docs/frontend-ui.md#explain-your-current-project-with-data-flow-architecture-file-structure)
+
+### Js
+Answers: [javascript.md](docs/javascript.md#questions-from-the-readme-list)
+
+**Basics**
+* [JavaScript Fundamentals](docs/javascript.md#javascript-fundamentals)
+* [Code quality](docs/javascript.md#code-quality)
+* [Objects: (this, GC, new)](docs/javascript.md#objects-this-gc-new)
+* [Data types and DS](docs/javascript.md#data-types-and-ds)
+* [Advanced working with functions (Closures, NFE, call/apply)](docs/javascript.md#advanced-working-with-functions-closures-nfe-callapply)
+* [Object properties configuration](docs/javascript.md#object-properties-configuration)
+* [Prototypes, inheritance](docs/javascript.md#prototypes-inheritance)
+* [Classes](docs/javascript.md#classes)
+* [Error handling](docs/javascript.md#error-handling)
+* [Promises, async/await, callbacks](docs/javascript.md#promises-asyncawait-callbacks)
+* [Generators, advanced iteration](docs/javascript.md#generators-advanced-iteration)
+* [Modules](docs/javascript.md#modules)
+
+**Advanced**
+* [Browser: Document, Events, Interfaces](docs/javascript.md#browser-document-events-interfaces)
+* [Frames and windows](docs/javascript.md#frames-and-windows)
+* [Binary data, files](docs/javascript.md#binary-data-files)
+* [Network requests - websockets/http](docs/javascript.md#network-requests---websocketshttp)
+* [Storage and IndexDB](docs/javascript.md#storage-and-indexdb)
+* [Animation](docs/javascript.md#animation)
+* [Web components](docs/javascript.md#web-components)
+* [Regular expressions](docs/javascript.md#regular-expressions)
+* [Web workers](docs/javascript.md#web-workers)
+* [Caching API](docs/javascript.md#caching-api)
+* [Accessibility](docs/javascript.md#accessibility)
+
+**New features**
+* [ES2015](docs/javascript.md#es2015)
+* [ES6](docs/javascript.md#es6)
+* [ES7](docs/javascript.md#es7)
+
+[JavaScript Concepts JavaScript Professionals Must Know Well](http://javascriptissexy.com/16-javascript-concepts-you-must-know-well/)  
+### HTML
+Answers: [frontend-ui.md](docs/frontend-ui.md#html-questions-from-the-readme-list)
+
+* [What were some of the key goals and motivations for the HTML5 specification?](docs/frontend-ui.md#what-were-some-of-the-key-goals-and-motivations-for-the-html5-specification)
+* [What are some of the key new features in HTML5?](docs/frontend-ui.md#what-are-some-of-the-key-new-features-in-html5)
+* [What are “web workers”?](docs/frontend-ui.md#what-are-web-workers)
+* [How do you indicate the character set being used by an HTML5 document? How does this differ from older HTML standards?](docs/frontend-ui.md#how-do-you-indicate-the-character-set-being-used-by-an-html5-document-how-does-this-differ-from-older-html-standards)
+* [Discuss the differences between an HTML specification and a browser’s implementation thereof.](docs/frontend-ui.md#discuss-the-differences-between-an-html-specification-and-a-browsers-implementation-thereof)
+* [Briefly describe the correct usage of the following HTML5 semantic elements: `<header>, <article>, <section>, <footer>`.](docs/frontend-ui.md#briefly-describe-the-correct-usage-of-the-following-html5-semantic-elements-header-article-section-footer)
+* [Can a `<section>` contain `<article>` elements? Can an `<article>` contain `<section>` elements? Provide usage examples.](docs/frontend-ui.md#can-a-section-contain-article-elements-can-an-article-contain-section-elements-provide-usage-examples)
+* [Can a web page contain multiple `<header>` elements? What about `<footer>` elements?](docs/frontend-ui.md#can-a-web-page-contain-multiple-header-elements-what-about-footer-elements)
+* [Describe the relationship between the `<header>` and `<h1>` tags in HTML5.](docs/frontend-ui.md#describe-the-relationship-between-the-header-and-h1-tags-in-html5)
+* [Give a simple implementation of the `<video>` tag to embed a video stored at http://www.example.com/amazing_video.mp4. Give the video a width of 640 pixels by 360 pixels. Provide the user with controls.](docs/frontend-ui.md#give-a-simple-implementation-of-the-video-tag-to-embed-a-video-stored-at-httpwwwexamplecomamazing_videomp4-give-the-video-a-width-of-640-pixels-by-360-pixels-provide-the-user-with-controls)
+* [Write the code necessary to create a 300 pixel by 300 pixel `<canvas>`. Within it, paint a blue 100 pixel by 100 pixel square with the top-left corner of the square located 50 pixels from both the top and left edges of the canvas.](docs/frontend-ui.md#write-the-code-necessary-to-create-a-300-pixel-by-300-pixel-canvas-within-it-paint-a-blue-100-pixel-by-100-pixel-square-with-the-top-left-corner-of-the-square-located-50-pixels-from-both-the-top-and-left-edges-of-the-canvas)
+* [What is HTML5 Web Storage? Explain localStorage, sessionStorage, cookies.](docs/frontend-ui.md#what-is-html5-web-storage-explain-localstorage-sessionstorage-cookies)
+* [What is the difference between span and div?](docs/frontend-ui.md#what-is-the-difference-between-span-and-div)
+* [What is the Geolocation API in HTML5?](docs/frontend-ui.md#what-is-the-geolocation-api-in-html5)
+* [What’s one main result if you do not specify a doctype in an HTML page?](docs/frontend-ui.md#whats-one-main-result-if-you-do-not-specify-a-doctype-in-an-html-page)
+* [What’s the difference between the `<svg> and <canvas>` elements?](docs/frontend-ui.md#whats-the-difference-between-the-svg-and-canvas-elements)
+* [Describe the difference between `<script>, <script async> and <script defer>`.](docs/frontend-ui.md#describe-the-difference-between-script-script-async-and-script-defer)
+* [Why is it generally a good idea to position CSS `<link>s between <head></head> and JS <script>`s just before `</body>`? Do you know any exceptions?](docs/frontend-ui.md#why-is-it-generally-a-good-idea-to-position-css-links-between-headhead-and-js-scripts-just-before-body-do-you-know-any-exceptions)
+* [Why Meta tags are used in HTML?](docs/frontend-ui.md#why-meta-tags-are-used-in-html)
+
+### CSS
+Answers: [css-tailwind.md](docs/css-tailwind.md#questions-from-the-readme-list)
+
+* [CSS Selectors](docs/css-tailwind.md#css-selectors)
+* [CSS Box Model](docs/css-tailwind.md#css-box-model)
+* [CSS Layout](docs/css-tailwind.md#css-layout)
+* [Styling Text with CSS](docs/css-tailwind.md#styling-text-with-css)
+* [Styling Boxes with CSS](docs/css-tailwind.md#styling-boxes-with-css)
+* [CSS Units](docs/css-tailwind.md#css-units)
+* [CSS Colors and Gradients](docs/css-tailwind.md#css-colors-and-gradients)
+* [CSS Transitions and Animations](docs/css-tailwind.md#css-transitions-and-animations)
+* [CSS Transforms](docs/css-tailwind.md#css-transforms)
+* [CSS Pseudo-classes and Pseudo-elements](docs/css-tailwind.md#css-pseudo-classes-and-pseudo-elements)
+* [CSS At-Rules (e.g. Media Queries)](docs/css-tailwind.md#css-at-rules-eg-media-queries)
+* [CSS Specificity](docs/css-tailwind.md#css-specificity)
+* [CSS Preprocessors](docs/css-tailwind.md#css-preprocessors)
+* [CSS Naming Systems and Architecture](docs/css-tailwind.md#css-naming-systems-and-architecture)
+
+**Interview Questions**
+* [Describe Floats and how they work.](docs/css-tailwind.md#describe-floats-and-how-they-work)
+* [Describe z-index and how stacking context is formed.](docs/css-tailwind.md#describe-z-index-and-how-stacking-context-is-formed)
+* [Describe BFC (Block Formatting Context) and how it works.](docs/css-tailwind.md#describe-bfc-block-formatting-context-and-how-it-works)
+* [How would you approach fixing browser-specific styling issues?](docs/css-tailwind.md#how-would-you-approach-fixing-browser-specific-styling-issues)
+* [Have you ever used a grid system, and if so, what do you prefer?](docs/css-tailwind.md#have-you-ever-used-a-grid-system-and-if-so-what-do-you-prefer)
+* [Have you used or implemented media queries or mobile specific layouts/CSS?](docs/css-tailwind.md#have-you-used-or-implemented-media-queries-or-mobile-specific-layoutscss)
+* [Can you give an example of an @media property other than screen?](docs/css-tailwind.md#can-you-give-an-example-of-an-media-property-other-than-screen)
+* [What are the advantages/disadvantages of using CSS preprocessors?](docs/css-tailwind.md#what-are-the-advantagesdisadvantages-of-using-css-preprocessors)
+* [Explain your understanding of the box model and how you would tell the browser in CSS to render your layout in different box models.](docs/css-tailwind.md#explain-your-understanding-of-the-box-model-and-how-you-would-tell-the-browser-in-css-to-render-your-layout-in-different-box-models)
+* [What does * { box-sizing: border-box; } do? What are its advantages?](docs/css-tailwind.md#what-does---box-sizing-border-box--do-what-are-its-advantages)
+* [What is the CSS display property and can you give a few examples of its use?](docs/css-tailwind.md#what-is-the-css-display-property-and-can-you-give-a-few-examples-of-its-use)
+* [What’s the difference between inline and inline-block?](docs/css-tailwind.md#whats-the-difference-between-inline-and-inline-block)
+* [What’s the difference between the “nth-of-type()” and “nth-child()” selectors?](docs/css-tailwind.md#whats-the-difference-between-the-nth-of-type-and-nth-child-selectors)
+* [What’s the difference between a relative, fixed, absolute and statically positioned element?](docs/css-tailwind.md#whats-the-difference-between-a-relative-fixed-absolute-and-statically-positioned-element)
+* [What existing CSS frameworks have you used locally, or in production? How would you change/improve them?](docs/css-tailwind.md#what-existing-css-frameworks-have-you-used-locally-or-in-production-how-would-you-changeimprove-them)
+* [Have you played around with the new CSS Flexbox or Grid specs?](docs/css-tailwind.md#have-you-played-around-with-the-new-css-flexbox-or-grid-specs)
+* [Can you explain the difference between coding a web site to be responsive versus using a mobile-first strategy?](docs/css-tailwind.md#can-you-explain-the-difference-between-coding-a-web-site-to-be-responsive-versus-using-a-mobile-first-strategy)
+* [What is CSS selector specificity and how does it work?](docs/css-tailwind.md#what-is-css-selector-specificity-and-how-does-it-work)
+
+
+### Next.js
+Answers: [docs/nextjs.md](docs/nextjs.md)
+- [Next.js architecture and Server Components](docs/nextjs.md#nextjs-architecture-and-server-components) (App Router, Server vs Client Components, SSR / SSG / ISR, caching, Next.js 15 → 16, calling a Spring Boot backend)
+- Coming next: Server Actions, Route Handlers, performance for large apps, React 19 basics.
 
 ## AI and LLMs
 
