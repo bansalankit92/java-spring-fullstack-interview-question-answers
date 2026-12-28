@@ -2277,7 +2277,7 @@ Almost everywhere software is shipped:
 
 ### How is Docker different from other containerization methods?
 
-Docker made containers easy: a simple CLI, the Dockerfile format and Docker Hub. Under the hood it uses the same Linux features and the same OCI standards as others. Alternatives: **Podman** (no daemon, rootless), **containerd** and **CRI-O** (runtimes used by Kubernetes), **Buildah**, **Kaniko** and **Jib** (build images without a Docker daemon). Older ones: LXC, rkt (dead).
+Docker made containers easy: a simple CLI, the Dockerfile format and Docker Hub. Under the hood it uses the same Linux features and the same OCI standards as others. Alternatives: **Podman** (no daemon, rootless), **containerd** and **CRI-O** (runtimes used by Kubernetes), **Buildah** and **Jib** (build images without a Docker daemon). Older ones: LXC, rkt (dead), Google's **Kaniko** (archived in June 2025, community forks continue).
 
 ### Can I use JSON instead of YAML for my compose file in Docker?
 
@@ -2450,7 +2450,7 @@ More: [Images, layers, containers and registries](#images-layers-containers-and-
 
 ### Could you explain what is Emulation?
 
-Emulation means software pretending to be different hardware, translating every instruction. It is slow but lets you run code for another CPU type. Example: QEMU running ARM code on an x86 laptop. Docker uses QEMU emulation in `docker buildx build --platform linux/arm64,linux/amd64` to build multi-architecture images.
+Emulation means software pretending to be different hardware, translating every instruction. It is slow but lets you run code for another CPU type. Example: QEMU running ARM code on an x86 laptop. Docker uses QEMU emulation in `docker buildx build --platform linux/arm64,linux/amd64` to build multi-architecture images. To avoid the slow part, build each platform on a machine with that CPU: GitHub's Arm runners, your own buildx nodes, or a hosted build service such as [Depot](https://depot.dev/docs/container-builds/how-to-guides/arm-containers).
 
 ### Should I use Vagrant or Docker for creating an isolated environment?
 
